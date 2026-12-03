@@ -30,14 +30,19 @@ public class ReportHandler(IReportRepoitory repo, IUserRepository userRepository
         return await repo.GetAllAsync(ct);
     }
 
+    public async Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct)
+    {
+        return await repo.GetMyAsync(currentUser.UserId, ct);
+    }
+
+    public async Task<Dictionary<string, List<RecordItem>>> GetReportsByPlan(Guid planId, CancellationToken ct)
+    {
+        return await repo.GetReportsByPlan(planId, ct);
+    }
+
     public async Task<Report?> GetByIdAsync(Guid id,CancellationToken ct)
     {
         var report = await repo.GetByIdAsync(id, ct);
         return report;
     }
-
-    public async Task DeleteAsync(Guid id, CancellationToken ct)
-    {
-        await repo.DeleteAsync(id, ct);
-    } 
 }

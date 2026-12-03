@@ -4,10 +4,9 @@ namespace Revizor_Service.Application.Interface;
 
 public interface IRoleRepoitory
 {
-    Task DeleteAsync(Guid Id, CancellationToken ct);
-    Task<Role?> GetByIdAsync(Guid Id, CancellationToken ct);
-    Task AddAsync(Role dto, CancellationToken ct);
-    Task UpdateAsync(Guid id, string name, CancellationToken ct);
-    Task SaveChangesAsync (CancellationToken ct);
+    void DeleteAsync(Role role, CancellationToken ct);
+    Task<Role?> GetByIdAsync(int roleId, CancellationToken ct);
+    Task AddAsync(Role role, CancellationToken ct);
+    Task SaveChangesAsync(CancellationToken ct);
     Task<List<Role>?> GetAllAsync (CancellationToken ct);
 }

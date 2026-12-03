@@ -8,14 +8,9 @@ namespace Revizor_Service.Infrastructure;
 
 public class ReportRepository(AppDbContext db) : IReportRepoitory
 {
-    public Task AddAsync(Report dto, CancellationToken ct)
+    public async Task AddAsync(Report report, CancellationToken ct)
     {
-        throw new NotImplementedException();
-    }
-
-    public Task DeleteAsync(Guid Id, CancellationToken ct)
-    {
-        throw new NotImplementedException();
+        await db.Reports.AddAsync(report,ct);
     }
 
     public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct)
@@ -32,9 +27,24 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
         return results;
     }
 
-    public Task<Report?> GetByIdAsync(Guid Id, CancellationToken ct)
+    public Task<List<DataReportToFront>> GetMyAsync(Guid userId, CancellationToken ct)
     {
-        throw new NotImplementedException();
+                var results = db.Reports
+                .AsNoTracking()
+                .Where(r=> r.UserId == userId)
+                .Select(p=> new DataReportToFront {
+                    Id = p.Id,
+                    PlanId = p.Plan!.Id,
+                    Name = p.Plan.Name,
+                    PeriodStart = p.Plan.PeriodStart,
+                    PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
+                    }).ToListAsync(ct);
+        return results; 
+    }
+
+    public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct)
+    {
+        return db.Reports.Include(r=> r.Plan).FirstOrDefaultAsync(p=> p.Id == id, ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)
