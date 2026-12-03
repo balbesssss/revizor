@@ -11,8 +11,3 @@ public class AssigmentItem
     public UserShort? ResponsiblePerson { get; set; }
 }
 
-public class UserShort
-{
-    public Guid Id { get; set; }
-    public required string FullName { get; set; }
-}

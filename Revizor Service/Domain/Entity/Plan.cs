@@ -1,6 +1,4 @@
-using Revizor_Service.DTO;
-
-namespace Revizor_Service.Database.Models;
+namespace Revizor_Service.Domain.Entity;
 
 public class Plan
 {
@@ -11,7 +9,7 @@ public class Plan
         get => _name;
         private set
         {
-            if (value.Length < 10) throw new ArgumentException("lenght of name must be great than 10");
+            if (value.Length < 10 || string.IsNullOrWhiteSpace(value)) throw new ArgumentException("lenght of name must be great than 10");
             _name = value;
         }
     }
@@ -34,6 +32,7 @@ public class Plan
     {
         Name = name; CreatedAt = DateTime.UtcNow; CreatedById = createdBy;
         PeriodStart = periodStart;
+
         if ( periodEnd == null ) PeriodEnd = periodStart.AddMonths(1);
         else { PeriodEnd = periodEnd; }
     }
@@ -48,10 +47,10 @@ public class Plan
         if (IsArchived == false) throw new ArgumentException($"plan with {Id} already unarchived");
         IsArchived = false;
     }
-    public void SetFields(PatchPlan dto)
+    public void Update(string? name, DateOnly? periodStart, DateOnly? periodEnd)
     {
-        if (dto.Name is not null) Name = dto.Name;
-        if (dto.PeriodStart is not null) PeriodStart = dto.PeriodStart.Value;
-        if (dto.PeriodEnd is not null) PeriodEnd = dto.PeriodEnd;
+        if (name is not null) Name = name;
+        if (periodStart is not null) PeriodStart = periodStart.Value;
+        if (periodEnd is not null) PeriodEnd = periodEnd;
     }
 }

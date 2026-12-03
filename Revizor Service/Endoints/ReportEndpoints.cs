@@ -16,19 +16,47 @@ public static class ReportEndpoints
 
         group.MapGet("/{planId}/generate", async (AppDbContext db,ReportsServices reportsServices, ClaimsPrincipal claims, Guid planId, CancellationToken ct) =>
         {
+            var role = claims.FindFirstValue(ClaimTypes.Role);
             var userId = claims.UserFromClaims();
             var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u=> u.Id==userId, ct);
             if (user == null) return Results.Unauthorized();
-            var success = await reportsServices.CreateDocumentReportAdmin(planId,user, ct);
-            if (success == 0) return Results.BadRequest();
-            return Results.Ok(ApiResponses.Ok("Success generate"));
+ 
+            if (role == "admin")
+            {
+                var success = await reportsServices.CreateDocumentReportAdmin(planId,user, ct);
+                if (success == 0) return Results.BadRequest();
+                return Results.Ok(ApiResponses.Ok("Success generate"));
+            }
+            else
+            {
+                var success = await reportsServices.CreateDocumentReportUser(planId,user, ct);
+                if (success == 0) return Results.BadRequest();
+                return Results.Ok(ApiResponses.Ok("Success generate"));               
+            }
         })
-        .RequireAuthorization("admin");
+        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
 
         group.MapGet("/", async (AppDbContext db, CancellationToken ct) =>
         {
             var results = await db.Reports
                 .AsNoTracking()
+                .Select(p=> new DataReportToFront {
+                    Id = p.Id,
+                    PlanId = p.Plan!.Id,
+                    Name = p.Plan.Name,
+                    PeriodStart = p.Plan.PeriodStart,
+                    PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
+                    }).ToArrayAsync(ct);
+            return Results.Ok(ApiResponses<IEnumerable<DataReportToFront>>.Ok(results));
+        })
+        .RequireAuthorization(p=> p.RequireRole("admin"));
+
+        group.MapGet("/my", async (AppDbContext db, ClaimsPrincipal claims, CancellationToken ct) =>
+        {
+            var user = claims.UserFromClaims();
+            var results = await db.Reports
+                .AsNoTracking()
+                .Where(r=> r.UserId == user)
                 .Select(p=> new DataReportToFront {
                     Id = p.Id,
                     PlanId = p.Plan!.Id,
@@ -70,7 +98,7 @@ public static class ReportEndpoints
                 fileDownloadName: $"{report.Plan.PeriodStart.Month}_{report.Plan.PeriodStart.Year}.xlsx"
             );
         })
-        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
+        .RequireAuthorization(p=> p.RequireRole("admin","revizor"));
 
         return app;
     }

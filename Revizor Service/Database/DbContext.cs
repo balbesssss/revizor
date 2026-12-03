@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Revizor_Service.Database.Models;
+using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Database;
 

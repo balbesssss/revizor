@@ -1,0 +1,13 @@
+using Revizor_Service.Domain.Entity;
+using Revizor_Service.Responses;
+
+namespace Revizor_Service.Application.Interface;
+
+public interface IUserRepository
+{
+    void DeleteAsync(User user);
+    Task<User?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task AddAsync(User user, CancellationToken ct);
+    Task SaveChangesAsync(CancellationToken ct);
+    Task<List<UserResponse>> GetAllAsync(CancellationToken ct); 
+}

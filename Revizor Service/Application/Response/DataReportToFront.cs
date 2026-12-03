@@ -1,4 +1,4 @@
-namespace Revizor_Service.Responses;
+namespace Revizor_Service.Application.Response;
 public class DataReportToFront
 {
     public Guid Id {get;set;}

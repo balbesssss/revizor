@@ -1,6 +1,4 @@
-using Revizor_Service.DTO;
-
-namespace Revizor_Service.Database.Models;
+namespace Revizor_Service.Domain.Entity;
 
 public class User
 {
@@ -29,10 +27,16 @@ public class User
 
     public void ChangePassword (string password) => Password = password;
 
-    public void DeleteUser()
+    public void Archive()
     {
-        if (IsActive == true) throw new ArgumentException("user already deleted");
+        if (IsActive == true) throw new ArgumentException("user already archive");
         IsActive = true;
+    }
+
+    public void Unarchive()
+    {
+        if (IsActive == false) throw new ArgumentException("user already unarchive");
+        IsActive = false;
     }
 
     public void UpdateRefreshData(string refreshToken, DateTime refreshExpire)
@@ -46,12 +50,12 @@ public class User
         RefreshExpireTime = null;
     }
 
-    public void SetFields(PatchUser dto)
+    public void Update(string? firstName, string? secondName, string? lastName, int? roleId )
     {    
-        if (dto.FirstName != null) FirstName=dto.FirstName;
-        if (dto.SecondName != null) SecondName=dto.SecondName;
-        if (dto.LastName != null) LastName=dto.LastName;
-        if (dto.RoleId != null) RoleId = (int)dto.RoleId;
+        if (firstName != null) FirstName=firstName;
+        if (secondName != null) SecondName=secondName;
+        if (lastName != null) LastName=lastName;
+        if (roleId != null) RoleId = (int)roleId;
     } 
 
     public string GetFullName() => $"{SecondName} {FirstName} {LastName}";

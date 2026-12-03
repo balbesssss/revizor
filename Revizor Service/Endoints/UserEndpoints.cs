@@ -40,13 +40,18 @@ public static class UserEndpoints
             return Results.Created($"/users/{user.Id}", ApiResponses.Ok("User is created"));
         });
 
-        group.MapDelete("/{userId}", async (AppDbContext db, Guid userId, CancellationToken ct) =>
+        group.MapPost("/{userId}/archive", async (AppDbContext db, Guid userId, CancellationToken ct) =>
         {
             var user = await db.Users.FirstOrDefaultAsync(u=> u.Id == userId, ct);
             if (user==null) {return Results.NotFound(ApiResponses.Fail("User not found", ExceptionCode.DoesNotExists));}
-            user.DeleteUser();
+            user.Archive();
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
+        });
+
+        group.MapDelete("/{userId}", async (AppDbContext db, Guid userId, CancellationToken ct) =>
+        {
+            
         });
 
         group.MapGet("/{userId}", async (AppDbContext db, Guid userId, CancellationToken ct) =>

@@ -1,6 +1,6 @@
 using Revizor_Service.Database;
 using ClosedXML.Excel;
-using Revizor_Service.Database.Models;
+using Revizor_Service.Database.;
 using Microsoft.EntityFrameworkCore;
 using Revizor_Service.Responses;
 using Microsoft.Extensions.Caching.Memory;
@@ -136,28 +136,26 @@ public class ReportsServices(IConfiguration cfg, AppDbContext db, IMemoryCache c
         _db.Reports.Add(new Report
         (
             admin.Id, planId, 
-            $"user_{admin.GetFullName()}",
-            $"{_folderReports}/Revizor/"
+            $"user_{admin.GetFullNameForFileName()}",
+            $"{_folderReports}/Admin/"
         ));
         await _db.SaveChangesAsync(ct);
         workbook.SaveAs($"{_folderReports}/Admin/{currentDate.Month}_{currentDate.Year}.xlsx");
         return 1;
     }   
 
-    public async Task<int> CreateDocumentReportUser(Guid reportId, string userName, CancellationToken ct)
+    public async Task<int> CreateDocumentReportUser(Guid planId, User user, CancellationToken ct)
     {
         using var workbook = new XLWorkbook();
         var currentDate = DateTime.Now;
-        var worksheet = workbook.AddWorksheet(" ");
+        var worksheet = workbook.AddWorksheet(user.GetFullName());
+        var userName = user.GetFullName();
 
-        var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == reportId);
-        if (report == null) return 0;
-
-        var key = $"records_by_plan_{report.PlanId}";
+        var key = $"records_by_plan_{planId}";
 
         Dictionary<string, List<RecordItem>> allRecords = [];
         
-        allRecords = await GetRecordsByPlan(report.PlanId, ct);
+        allRecords = await GetRecordsByPlan(planId, ct);
         
         if (!allRecords.TryGetValue(userName,out var recordUser) || recordUser is null) 
             return 0;
@@ -183,7 +181,12 @@ public class ReportsServices(IConfiguration cfg, AppDbContext db, IMemoryCache c
             worksheet.Cell($"E{i + 4}").Value = GetNightHours(startAt, endAt);
             worksheet.Cell($"F{i + 4}").Value = recordUser[i].PassegeWay;
         }
-        workbook.SaveAs($"{_folderReports}/Revizor/{currentDate.Month}_{currentDate.Year}.xlsx");
+        _db.Reports.Add(new Report(
+            user.Id, planId, 
+            $"user_{user.GetFullNameForFileName()}",
+            $"{_folderReports}/Revizor/"));
+        await db.SaveChangesAsync(ct);
+        workbook.SaveAs($"{_folderReports}/Revizor/{user.GetFullName()}_{currentDate.Month  }_{currentDate.Year}.xlsx");
         return 1;
     }
 }

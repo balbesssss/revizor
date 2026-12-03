@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-
-namespace Revizor_Service.Database.Models;
+namespace Revizor_Service.Domain.Entity;
 
 public class Report
 {
@@ -12,23 +10,17 @@ public class Report
 
     private string _fileName;
 
-    [Required]
-    [RegularExpression(@"^[a-zA-Z0-9а-яА-ЯёЁ _\-().]+\.xlsx$",
-        ErrorMessage = "FileName содержит недопустимые символы")]
+    
     public string FileName 
     {
         get => _fileName;
-        private set
-        {
-            if (value.Contains("..")) throw new ArgumentException ("filename cannot contain '..'");
-            _fileName = value;
-        }
+        private set => _fileName = value;
     }
     public string FilePath { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     private Report() {}
-    public Report ( Guid userId, Guid planId, string fileName, string filePath)
+    public Report (Guid userId, Guid planId, string fileName, string filePath)
     {
         UserId = userId; PlanId = planId; FileName = fileName; FilePath = filePath; CreatedAt = DateTime.UtcNow;
     }

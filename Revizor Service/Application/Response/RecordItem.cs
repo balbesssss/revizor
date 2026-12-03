@@ -1,11 +1,4 @@
-namespace Revizor_Service.Responses;
-
-public class DataReportWithRecords
-{
-    public Guid Id { get; set; }
-    public required string FullName { get; set; }
-    public required List<RecordItem> Resords {get;set;}
-}
+namespace Revizor_Service.Application.Response;
 
 public class RecordItem
 {

@@ -1,6 +1,4 @@
-using Revizor_Service.DTO;
-
-namespace Revizor_Service.Database.Models;
+namespace Revizor_Service.Domain.Entity;
 
 public class Record
 {
@@ -27,10 +25,10 @@ public class Record
         PassageWay = passageWay;
     }
 
-    public void SetFields(PatchRecord dto)
+    public void Update(Guid? planAssigmentId, TimeOnly? endAt, float? passageWay)
     {
-        if (dto.PlanAssigmentId != null) PlanAssigmentId = (Guid)dto.PlanAssigmentId;
-        if (dto.EndAt != null) EndAt = (TimeOnly)dto.EndAt;
-        if (dto.PassageWay != null) PassageWay = (float)dto.PassageWay;
+        if (planAssigmentId != null) PlanAssigmentId = (Guid)planAssigmentId;
+        if (endAt != null) EndAt = (TimeOnly)endAt;
+        if (passageWay != null) PassageWay = (float)passageWay;
     }
 }

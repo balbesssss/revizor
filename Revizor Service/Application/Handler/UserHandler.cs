@@ -1,0 +1,78 @@
+using Revizor_Service.Application.Interface;
+using Revizor_Service.Domain.Entity;
+using Revizor_Service.Application.Command.Create;
+using Revizor_Service.Application.Command.Update;
+using Revizor_Service.Responses;
+
+namespace Revizor_Service.Application.Handler;
+
+public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
+{
+    public async Task CreateAsync(CreateUserCommand dto, CancellationToken ct)
+    {
+        var user = new User(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
+        var hashPassword = hasher.Hash(dto.Password);
+        user.SetPassword(hashPassword);
+        await repo.AddAsync(user,ct);
+        await repo.SaveChangesAsync(ct);
+    }
+
+    public async Task<User?> GetByIdAsync(Guid id,CancellationToken ct)
+    {
+        var user = await repo.GetByIdAsync(id, ct);
+        return user;
+    }
+
+    public async Task UpdateAsync(Guid id, UserUpdate dto, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(id,ct);
+        if (user == null) return;
+        user.Update(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
+        await repo.SaveChangesAsync(ct);
+    } 
+    
+    public async Task<List<UserResponse>?> GetAllAsync(CancellationToken ct)
+    {
+        return await repo.GetAllAsync(ct);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(id,ct);
+        if (user == null) return;
+        repo.DeleteAsync(user);
+        await repo.SaveChangesAsync(ct);
+    } 
+
+    public async Task ArchiveUser (Guid id, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(id,ct);
+        if (user == null) return;
+        user.Archive();
+        await repo.SaveChangesAsync(ct);
+    }
+
+    public async Task UnarchiveUser (Guid id, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(id,ct);
+        if (user == null) return;
+        user.Unarchive();
+        await repo.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateRefreshData(Guid userId, string refreshData, DateTime refreshExpires, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(userId,ct);
+        if (user == null) return;
+        user.UpdateRefreshData(refreshData, refreshExpires);
+        await repo.SaveChangesAsync(ct);
+    }
+
+    public async Task RevokeRefresh(Guid userId, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(userId, ct);
+        if (user == null) return;
+        user.RevokeRefresh();
+        await repo.SaveChangesAsync(ct);
+    }
+}

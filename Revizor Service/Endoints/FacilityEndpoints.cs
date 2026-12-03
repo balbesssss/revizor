@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Revizor_Service.Database;
-using Revizor_Service.Database.Models;
+using Revizor_Service.Application.Handler;
 using Revizor_Service.DTO;
 using Revizor_Service.Responses;
 using Revizor_Service.Services;
@@ -15,10 +14,10 @@ public static class FacilityEndpoints
             .WithTags("Facility")
             .RequireAuthorization("admin");
         
-        group.MapGet("/", async (AppDbContext db, CancellationToken ct) => 
+        group.MapGet("/", async (FacilityHandler handler,CancellationToken ct) => 
         {
-            var res = await db.Facilities.AsNoTracking().ToArrayAsync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<Facility>>.Ok(res));
+            var res = await handler.GetAsync(ct);
+            return Results.Ok(res);
         });
 
         group.MapPost("/", async (AppDbContext db, CreateFacility dto, CancellationToken ct) =>
