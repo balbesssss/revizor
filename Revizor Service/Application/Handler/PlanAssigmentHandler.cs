@@ -7,7 +7,7 @@ namespace Revizor_Service.Application.Handler;
 
 public class PlanAssigmentHandler(IPlanAssigmentRepoitory repoAssigment, IPlanRepoitory repoPlan)
 {
-    public async Task AddAsync(Guid id, List<CreatePlanAssigment> dtos, CancellationToken ct)
+    public async Task AddAsync(Guid id, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
     {
         var plan = await repoPlan.GetByIdAsync(id, ct);
         if (plan == null) return;

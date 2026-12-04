@@ -1,9 +1,9 @@
-using Revizor_Service.Domain.Entity;
+using Revizor_Service.Application.Command.Report;
 
 namespace Revizor_Service.Application.Interface;
 
 public interface IReportService
 {
-    Task<int> CreateDocumentReportRevizor(User user, Guid planId, CancellationToken ct);
-    Task<int> CreateDocumentReportAdmin(User user, Guid planId, CancellationToken ct);
+    Task<int> CreateDocumentReportRevizor(Guid planId, UserReport user, CancellationToken ct);
+    Task<int> CreateDocumentReportAdmin(Guid planId, UserReport user, CancellationToken ct);
 }

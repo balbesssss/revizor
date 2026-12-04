@@ -8,5 +8,5 @@ public interface IRoleRepoitory
     Task<Role?> GetByIdAsync(int roleId, CancellationToken ct);
     Task AddAsync(Role role, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
-    Task<List<Role>?> GetAllAsync (CancellationToken ct);
+    Task<List<Role>> GetAllAsync (CancellationToken ct);
 }

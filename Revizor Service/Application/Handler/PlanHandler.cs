@@ -1,7 +1,7 @@
 using Revizor_Service.Application.Command.Create;
+using Revizor_Service.Application.Command.Update;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Domain.Entity;
-using Revizor_Service.DTO;
 
 namespace Revizor_Service.Application.Handler;
 
@@ -14,13 +14,20 @@ public class PlanHandler(IPlanRepoitory repo)
         await repo.SaveChangesAsync(ct);
     }
 
-    public async Task UpdateAsync(Guid id, PatchPlan dto, CancellationToken ct)
+    public async Task UpdateAsync(Guid id, PlanUpdate dto, CancellationToken ct)
     {
         var plan = await repo.GetByIdAsync(id, ct);
         if (plan == null) return;
         plan.Update(dto.Name, dto.PeriodEnd, dto.PeriodStart);
         await repo.SaveChangesAsync(ct);
     } 
+
+    public Task<
+
+    public Task<List<Plan>> GetAllASync(CancellationToken ct)
+    {
+        return repo.GetAllAsync(ct);
+    }
 
     public async Task<Plan?> GetByIdAsync(Guid id,CancellationToken ct)
     {
