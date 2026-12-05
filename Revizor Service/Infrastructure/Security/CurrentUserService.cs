@@ -14,5 +14,6 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
         }
     }
     public bool IsAdmin => User?.IsInRole("admin") ?? false;
-    
+
+    public string Role => User?.FindFirstValue(ClaimTypes.Role) ?? "undefined";
 }

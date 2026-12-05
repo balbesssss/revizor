@@ -26,6 +26,11 @@ public class PlanRepository(AppDbContext db) : IPlanRepoitory
         return db.Plans.FirstOrDefaultAsync(p=>p.Id == id, ct);
     }
 
+    public Task<Plan?> GetCurrentPlan(CancellationToken ct)
+    {
+        return db.Plans.Where(p=> !p.IsArchived ).FirstOrDefaultAsync(ct);
+    }
+
     public async Task SaveChangesAsync(CancellationToken ct)
     {
         await db.SaveChangesAsync(ct);

@@ -62,4 +62,30 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
     {
         return db.PlanAssigments.FirstOrDefaultAsync(p=> p.Id == assigmentId && p.PassById == targetUserId, ct);
     }
+
+    public async Task<(Plan plan, List<PlanAssigment> assigments)> GetAssigmentByCurrentPlan(Guid? revizorId, CancellationToken ct)
+    {
+        var currentPlan = await db.Plans
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.IsArchived == false, ct)
+            ?? 
+            throw new KeyNotFoundException("current plan not found");
+
+        var query = db.PlanAssigments
+            .AsNoTracking()
+            .Where(r=> r.PlanId == currentPlan.Id);
+
+        if (revizorId.HasValue)
+        {
+            query = query.Where(r=>r.PassById == revizorId.Value);
+        }
+        
+        var assigments = await query
+            .Include(r=> r.Facility)
+            .Include(r=> r.PassBy)
+            .Include(r=> r.ResponsiblePerson)
+            .ToListAsync(ct);
+        
+        return (currentPlan,assigments);
+    }
 }

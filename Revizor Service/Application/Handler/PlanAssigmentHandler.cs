@@ -5,8 +5,17 @@ using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Application.Handler;
 
-public class PlanAssigmentHandler(IPlanAssigmentRepoitory repoAssigment, IPlanRepoitory repoPlan)
+public class PlanAssigmentHandler(
+    IPlanAssigmentRepoitory repoAssigment,
+    IPlanRepoitory repoPlan,
+    ICurrentUserService currentUserService
+)
 {
+    public async Task<DataCurrentPlanOfAssigment> GetAssigmentByCurrentPlan(CancellationToken ct)
+    {
+        Guid? revizorId = currentUserService.IsAdmin ? null : currentUserService.UserId;
+        return await 
+    } 
     public async Task AddAsync(Guid id, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
     {
         var plan = await repoPlan.GetByIdAsync(id, ct);
