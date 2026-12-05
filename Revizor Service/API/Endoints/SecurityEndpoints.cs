@@ -4,7 +4,7 @@ using Revizor_Service.API.Contracts;
 using Revizor_Service.API.Extension;
 using Revizor_Service.Application.Command.Security;
 using Revizor_Service.Application.Handler;
-using Revizor_Service.Responses;
+using Revizor_Service.Application.Responses;
 
 namespace Revizor_Service.API.Endoints;
 
