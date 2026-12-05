@@ -8,19 +8,31 @@ namespace Revizor_Service.Application.Handler;
 
 public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
 {
-    public async Task CreateAsync(CreateUserCommand dto, CancellationToken ct)
+    public async Task<Guid> CreateAsync(CreateUserCommand dto, CancellationToken ct)
     {
         var user = new User(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
         var hashPassword = hasher.Hash(dto.Password);
         user.SetPassword(hashPassword);
         await repo.AddAsync(user,ct);
         await repo.SaveChangesAsync(ct);
+        return user.Id;
     }
 
-    public async Task<User?> GetByIdAsync(Guid id,CancellationToken ct)
+    public Task<User?> GetByIdAsync(Guid id,CancellationToken ct)
     {
-        var user = await repo.GetByIdAsync(id, ct);
-        return user;
+        return repo.GetByIdAsync(id, ct);
+    }
+
+    public async Task<UserResponse?> GetUserResponseById(Guid userId, CancellationToken ct)
+    {
+        var user = await GetByIdAsync(userId, ct) ?? throw new KeyNotFoundException("user not found");
+        return new UserResponse()
+            {
+                Id = user.Id,
+                FullName = user.GetFullName(),
+                Role = user.Role!.Name,
+                CreatedAt = user.CreatedAt
+            };
     }
 
     public async Task UpdateAsync(Guid id, UserUpdate dto, CancellationToken ct)
@@ -31,7 +43,7 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
         await repo.SaveChangesAsync(ct);
     } 
     
-    public async Task<List<UserResponse>?> GetAllAsync(CancellationToken ct)
+    public async Task<List<UserResponse>> GetAllAsync(CancellationToken ct)
     {
         return await repo.GetAllAsync(ct);
     }
