@@ -1,4 +1,3 @@
-using System.Data.Common;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Domain.Entity;
 
@@ -13,10 +12,14 @@ public class RoleHandler(IRoleRepoitory repo)
         await repo.SaveChangesAsync(ct);
     }
 
-    public async Task<Role?> GetByIdAsync(int roleId,CancellationToken ct)
+    public Task<List<Role>> GetAllAsync (CancellationToken ct)
     {
-        var role = await repo.GetByIdAsync(roleId, ct);
-        return role;
+        return repo.GetAllAsync(ct); 
+    }
+
+    public Task<Role?> GetByIdAsync(int roleId,CancellationToken ct)
+    {
+        return repo.GetByIdAsync(roleId, ct);
     }
 
     public async Task UpdateAsync(int roleId, string name, CancellationToken ct)

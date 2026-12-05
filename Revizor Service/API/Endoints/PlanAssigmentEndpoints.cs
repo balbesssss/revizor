@@ -1,14 +1,10 @@
 using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
 using Revizor_Service.API.Contracts;
-using Revizor_Service.API.Extension;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Handler;
-using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
-using Revizor_Service.Services;
 
-namespace Revizor_Service.Endoints;
+namespace Revizor_Service.API.Endoints;
 
 public static class PlanAssigmentEndpoints
 {
@@ -20,8 +16,8 @@ public static class PlanAssigmentEndpoints
 
         group.MapGet("/{planId}" , async (PlanAssigmentHandler handler, Guid planId, CancellationToken ct) =>
         {
-            var result = await handler.GetAssignmentsByPlanIdAsync(planId, ct);
-            return Results.Ok(ApiResponses<IEnumerable<DataPlanOfAssigment>>.Ok(result)) ;
+            var result = await handler.GetAssigmentsByPlanId(planId, ct);
+            return Results.Ok(ApiResponses<List<PlanAssigment>>.Ok(result)) ;
         });
 
         group.MapPost("/{planId}", async (

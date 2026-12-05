@@ -1,6 +1,4 @@
 using ClosedXML.Excel;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Revizor_Service.Application.Command.Report;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Response;
@@ -12,14 +10,12 @@ public class ReportsServices(
     IReportRepoitory reportRepoitory,
     IPlanAssigmentRepoitory assigmentRepoitory,
     IRecordRepoitory recordRepoitory,
-    IPlanRepoitory planRepoitory,
-    IMemoryCache cache
+    IPlanRepoitory planRepoitory
 ) : IReportService
 {
     private readonly string _folderReports = cfg["folderReports"]!;
-    private readonly IMemoryCache _cache = cache;
 
-    private async Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid planId, CancellationToken ct)
+    public async Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid planId, CancellationToken ct)
     {
         var plan = await reportRepoitory.GetReportsByPlan(planId,ct);
         if (plan == null) return [];

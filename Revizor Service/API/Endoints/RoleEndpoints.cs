@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Revizor_Service.Database;
-using Revizor_Service.Database.Models;
-using Revizor_Service.DTO;
-using Revizor_Service.Responses;
+using Revizor_Service.API.Contracts;
+using Revizor_Service.Application.Command.Create;
+using Revizor_Service.Application.DTO;
+using Revizor_Service.Application.Handler;
+using Revizor_Service.Domain.Entity;
 using Revizor_Service.Services;
 
 namespace Revizor_Service.Endoints;
@@ -15,40 +16,33 @@ public static class RoleEndpoints
             .WithTags("Role")
             .RequireAuthorization("admin");
 
-        group.MapGet("/", async (AppDbContext db, CancellationToken ct) => 
+        group.MapGet("/", async (RoleHandler handler, CancellationToken ct) => 
         {
-            var res = await db.Roles.AsNoTracking().ToArrayAsync(ct);
+            var res = await handler.GetAllAsync(ct);
             return Results.Ok(ApiResponses<IEnumerable<Role>>.Ok(res)); 
         });
 
-        group.MapPost("/", async (AppDbContext db, CreateRole dto, CancellationToken ct) =>
+        group.MapPost("/", async (RoleHandler handler, CreateRoleCommand dto, CancellationToken ct) =>
         {
-            db.Roles.Add(new Role (dto.Name.ToLower()));
-            await db.SaveChangesAsync(ct);
+            await handler.CreateAsync(dto.Name, ct);
             return Results.Ok(ApiResponses.Ok("Role is created"));
         });
 
-        group.MapDelete("/{roleId}", async (AppDbContext db, int roleId, CancellationToken ct) =>
+        group.MapDelete("/{roleId}", async (RoleHandler handler, int roleId, CancellationToken ct) =>
         {
-            var role = await db.Roles.FirstOrDefaultAsync(r => r.Id== roleId, ct);
-            if (role == null) return Results.NotFound(ApiResponses.Fail("Role not found", ExceptionCode.DoesNotExists));
-            db.Roles.Remove(role);
-            await db.SaveChangesAsync(ct);
+            await handler.DeleteAsync(roleId, ct);
             return Results.NoContent();
         });
 
-        group.MapGet("/{roleId}", async (AppDbContext db, int roleId, CancellationToken ct) =>
+        group.MapGet("/{roleId}", async (RoleHandler handler, int roleId, CancellationToken ct) =>
         {
-            var role = await db.Roles.AsNoTracking().FirstOrDefaultAsync(r=> r.Id==roleId, ct);
+            var role = await handler.GetByIdAsync(roleId, ct);
             return role != null ? Results.Ok(ApiResponses<Role>.Ok(data: role)) : Results.NotFound(ApiResponses.Fail("Role does not exists", ExceptionCode.DoesNotExists));
         });
 
-        group.MapPatch("/{roleId}",async (AppDbContext db, int roleId, PatchRole dto, CancellationToken ct) =>
+        group.MapPatch("/{roleId}",async (RoleHandler handler, int roleId, RoleUpdate dto, CancellationToken ct) =>
         {
-            var role = await db.Roles.FirstOrDefaultAsync(r=> r.Id == roleId, ct);
-            if (role == null) {return Results.NotFound(ApiResponses.Fail("Role does not exists", ExceptionCode.DoesNotExists));}
-            role.SetFields(dto);
-            await db.SaveChangesAsync(ct);
+            await handler.UpdateAsync(roleId, dto.Name, ct);
             return Results.NoContent();
         });
         

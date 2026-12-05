@@ -14,7 +14,36 @@ public class PlanAssigmentHandler(
     public async Task<DataCurrentPlanOfAssigment> GetAssigmentByCurrentPlan(CancellationToken ct)
     {
         Guid? revizorId = currentUserService.IsAdmin ? null : currentUserService.UserId;
-        return await 
+        var (plan, assigment) = await repoAssigment.GetAssigmentByCurrentPlan(revizorId, ct);
+        var results = assigment
+            .GroupBy(a => a.FacilityId)
+            .Select(g =>
+            {
+                var first = g.First();
+                return new AssigmentItem
+                {
+                    Id = first.Id,
+                    FacilityId = g.Key,
+                    FacilityTitle = first.Facility!.Title,
+                    FacilityLocation = first.Facility!.Location,
+                    PassAt = g.Select(u => u.PassAt).FirstOrDefault(),
+                    Revizors = g.Select(u => new UserShort
+                    {
+                        Id = u.PassById,
+                        FullName = u.PassBy!.GetFullName()
+                    }).ToList(),
+                    ResponsiblePerson = g
+                        .Where(r => r.ResponsiblePersonId != null && r.ResponsiblePerson != null)
+                        .Select(r => new UserShort
+                        {
+                            Id = r.ResponsiblePersonId!.Value,
+                            FullName = r.ResponsiblePerson!.GetFullName()
+                        })
+                        .FirstOrDefault()
+                };
+            })
+            .ToList();
+        return new() {NamePlan = plan, Assigments = results}; 
     } 
     public async Task AddAsync(Guid id, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
     {
@@ -28,10 +57,8 @@ public class PlanAssigmentHandler(
         await repoAssigment.SaveChangesAsync(ct);
     }
 
-    public async Task<List<DataPlanOfAssigment>> GetAssignmentsByPlanIdAsync(Guid planId, CancellationToken ct)
+    public async Task<List<PlanAssigment>> GetAssigmentsByPlanId(Guid planId, CancellationToken ct)
     {
-        var assigments = await repoAssigment.GetByPlanIdAsync(planId, ct);
-        return assigments;
+        return await repoAssigment.GetAllByPlanAsync(planId, ct);
     }
-
 }

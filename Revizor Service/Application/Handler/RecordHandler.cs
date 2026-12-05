@@ -7,14 +7,14 @@ namespace Revizor_Service.Application.Handler;
 
 public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory repoAssigment, ICurrentUserService service)
 {
-    public async Task CreateAsync(CreateRecordCommand dto, CancellationToken ct)
+    public async Task<Guid> CreateAsync(CreateRecordCommand dto, CancellationToken ct)
     {
         
         Guid targetUserId;
         if (service.IsAdmin)
         {
             if (dto.UserId is null)
-                return;
+                throw new ArgumentException("userId is null");
             targetUserId = dto.UserId.Value;
         }
         else
@@ -23,14 +23,15 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
         }
         
         var assigment = await repoAssigment.GetByAssigmentIdAndTargetUserAsync(dto.PlanAssigmentId, targetUserId, ct);
-        if (assigment == null) return;
+        if (assigment == null) throw new KeyNotFoundException("assigment is empty");
         
         var existRecord = await repoRecord.ExistRecordByAssigmentId(assigment.Id, ct);
-        if (existRecord) return;
+        if (existRecord) throw new KeyNotFoundException("record is already exists");
 
         var record = new Record(assigment.Id, dto.EndAt, dto.PassageWay);
         await repoRecord.AddAsync(record,ct);
         await repoRecord.SaveChangesAsync(ct);
+        return record.Id;
     }
 
     public async Task UpdateAsync(Guid id, RecordUpdate dto, CancellationToken ct)

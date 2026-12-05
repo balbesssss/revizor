@@ -63,7 +63,7 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
         return db.PlanAssigments.FirstOrDefaultAsync(p=> p.Id == assigmentId && p.PassById == targetUserId, ct);
     }
 
-    public async Task<(Plan plan, List<PlanAssigment> assigments)> GetAssigmentByCurrentPlan(Guid? revizorId, CancellationToken ct)
+    public async Task<(string plan, List<PlanAssigment> assigments)> GetAssigmentByCurrentPlan(Guid? revizorId, CancellationToken ct)
     {
         var currentPlan = await db.Plans
             .AsNoTracking()
@@ -86,6 +86,6 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
             .Include(r=> r.ResponsiblePerson)
             .ToListAsync(ct);
         
-        return (currentPlan,assigments);
+        return (currentPlan.Name,assigments);
     }
 }

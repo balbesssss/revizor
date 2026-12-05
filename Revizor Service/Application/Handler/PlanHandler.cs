@@ -1,7 +1,6 @@
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
 using Revizor_Service.Application.Interface;
-using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Application.Handler;
@@ -25,6 +24,20 @@ public class PlanHandler(
         plan.Update(dto.Name, dto.PeriodEnd, dto.PeriodStart);
         await repo.SaveChangesAsync(ct);
     } 
+
+    public async Task ArchiveAsync(CancellationToken ct)
+    {
+        var plan = await repo.GetCurrentPlan(ct) ?? throw new KeyNotFoundException("plan not found");
+        plan.Archived();
+        await repo.SaveChangesAsync(ct);
+    }
+
+    public async Task UnarchiveAsync(Guid planId, CancellationToken ct)
+    {
+        var plan = await repo.GetByIdAsync(planId, ct) ?? throw new KeyNotFoundException("plan not found");
+        plan.Unarchived();
+        await repo.SaveChangesAsync(ct);
+    }
 
     public Task<Plan?> GetCurrentPlan(CancellationToken ct)
     {

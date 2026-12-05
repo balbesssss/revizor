@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Revizor_Service.Application.Command.Security;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Response;
@@ -13,12 +12,12 @@ public class SecurityHandler(
     ICurrentUserService currentUserService
 )
 {
-    public async Task<AuthData?> Login (LoginCommand dto, CancellationToken ct)
+    public async Task<AuthData> Login (LoginCommand dto, CancellationToken ct)
     {
         var user = await repoUser.GetUserToLogin(dto,ct);
-        if (user == null) return null;
+        if (user == null) throw new KeyNotFoundException("user not found");
 
-        if (!hasher.Verify(dto.Password, user.Password)) return null;
+        if (!hasher.Verify(dto.Password, user.Password)) throw new UnauthorizedAccessException("user not found");
         
         var newRefresh = refreshTokenProvider.GenerateRefreshToken();
         var newRefreshHash = refreshTokenProvider.HashRefreshToken(newRefresh);
@@ -52,10 +51,9 @@ public class SecurityHandler(
         return new AuthData(jwt.GenToken(user), newRefresh, (DateTime)user.RefreshExpireTime);
     }
 
-    public async Task<CurrentUser?> GetInfoOfCurrentUser(CancellationToken ct)
+    public async Task<CurrentUser> GetInfoOfCurrentUser(CancellationToken ct)
     {
-        var user = await repoUser.GetByIdAsync(currentUserService.UserId,ct);
-        if (user == null) return null;
+        var user = await repoUser.GetByIdAsync(currentUserService.UserId,ct) ?? throw new UnauthorizedAccessException("user not found");
 
         return new CurrentUser(user.Id, user.FirstName, user.SecondName, user.LastName, user.Role!.Name, user.CreatedAt);
     }

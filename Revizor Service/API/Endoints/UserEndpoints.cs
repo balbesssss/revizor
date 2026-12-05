@@ -1,12 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Revizor_Service.Database;
-using Revizor_Service.Database.Models;
 using Revizor_Service.DTO;
 using Revizor_Service.Responses;
 using Revizor_Service.Services;
 
-namespace Revizor_Service.Endoints;
+namespace Revizor_Service.API.Endoints;
 
 public static class UserEndpoints
 {
