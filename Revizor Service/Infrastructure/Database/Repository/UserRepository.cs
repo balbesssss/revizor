@@ -10,17 +10,17 @@ public class UserRepository(AppDbContext db) : IUserRepository
 {
     public async Task AddAsync(User user, CancellationToken ct)
     {
-        await db.AddAsync(user,ct);
+        await db.AddAsync(user, ct);
     }
 
-    public Task<User?> GetUserToLogin (LoginCommand dto, CancellationToken ct)
+    public Task<User?> GetUserToLogin(LoginCommand dto, CancellationToken ct)
     {
-        return db.Users.Include(u=>u.Role).FirstOrDefaultAsync(u=> u.FirstName == dto.FirstName && u.SecondName == dto.SecondName && u.LastName == dto.LastName,ct);
+        return db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.FirstName == dto.FirstName && u.SecondName == dto.SecondName && u.LastName == dto.LastName, ct);
     }
 
     public Task<User?> GetUserByRefreshToken(string hashRefreshToken, CancellationToken ct)
     {
-        return db.Users.FirstOrDefaultAsync(u=> u.RefreshToken == hashRefreshToken, ct);
+        return db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.RefreshToken == hashRefreshToken, ct);
     }
 
     public void DeleteAsync(User user)
@@ -31,9 +31,9 @@ public class UserRepository(AppDbContext db) : IUserRepository
     public Task<List<UserResponse>> GetAllAsync(CancellationToken ct)
     {
         var users = db.Users
-            .Include(u=> u.Role)
+            .Include(u => u.Role)
             .AsNoTracking()
-            .Select(u=> new UserResponse
+            .Select(u => new UserResponse
             {
                 Id = u.Id,
                 FullName = u.GetFullName(),
@@ -45,7 +45,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return db.Users.Include(u=> u.Role).FirstOrDefaultAsync(u=> u.Id == id, ct);
+        return db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)

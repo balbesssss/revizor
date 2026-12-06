@@ -9,7 +9,7 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
 {
     public async Task<Guid> CreateAsync(CreateRecordCommand dto, CancellationToken ct)
     {
-        
+
         Guid targetUserId;
         if (service.IsAdmin)
         {
@@ -21,15 +21,15 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
         {
             targetUserId = service.UserId;
         }
-        
+
         var assigment = await repoAssigment.GetByAssigmentIdAndTargetUserAsync(dto.PlanAssigmentId, targetUserId, ct);
         if (assigment == null) throw new KeyNotFoundException("assigment is empty");
-        
+
         var existRecord = await repoRecord.ExistRecordByAssigmentId(assigment.Id, ct);
         if (existRecord) throw new KeyNotFoundException("record is already exists");
 
         var record = new Record(assigment.Id, dto.EndAt, dto.PassageWay);
-        await repoRecord.AddAsync(record,ct);
+        await repoRecord.AddAsync(record, ct);
         await repoRecord.SaveChangesAsync(ct);
         return record.Id;
     }
@@ -39,5 +39,5 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
         if (record == null) return;
         record.Update(dto.PlanAssigmentId, dto.EndAt, dto.PassageWay);
         await repoRecord.SaveChangesAsync(ct);
-    } 
+    }
 }

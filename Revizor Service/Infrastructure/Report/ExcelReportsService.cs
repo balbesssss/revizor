@@ -2,7 +2,8 @@ using ClosedXML.Excel;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Response;
 
-namespace Revizor_Service.Infrastructure.ReportXML;
+namespace Revizor_Service.Infrastructure.ReportDocument;
+
 public class ExcelReportsServices(IConfiguration cfg) : IReportService
 {
     private readonly string _folderReports = cfg["folderReports"]!;
@@ -38,7 +39,7 @@ public class ExcelReportsServices(IConfiguration cfg) : IReportService
         workbook.SaveAs(filePath);
 
         return filePath;
-    }   
+    }
 
     public string CreateDocumentReportRevizor(string userNameInitials, List<RecordItem> records, DateTime reportDate)
     {

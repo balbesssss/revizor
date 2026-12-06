@@ -6,43 +6,48 @@ namespace Revizor_Service.API.Endoints;
 
 public static class ReportEndpoints
 {
-    public static IEndpointRouteBuilder ReportBuilderEndpoints (this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder ReportBuilderEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/reports")
             .WithTags("Report");
 
         group.MapGet("/{planId}/generate", async (ReportHandler handler, Guid planId, CancellationToken ct) =>
         {
-            await handler.GenerateReport(planId,ct);
+            await handler.GenerateReport(planId, ct);
             return Results.Ok(ApiResponses.Ok("report ready"));
         })
-        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
+        .RequireAuthorization(p => p.RequireRole("admin", "revizor"));
 
         group.MapGet("/", async (ReportHandler handler, CancellationToken ct) =>
         {
             var results = await handler.GetAllAsync(ct);
             return Results.Ok(ApiResponses<IEnumerable<DataReportToFront>>.Ok(results));
         })
-        .RequireAuthorization(p=> p.RequireRole("admin"));
+        .RequireAuthorization(p => p.RequireRole("admin"));
 
         group.MapGet("/my", async (ReportHandler handler, CancellationToken ct) =>
         {
             var results = await handler.GetMyAsync(ct);
             return Results.Ok(ApiResponses<IEnumerable<DataReportToFront>>.Ok(results));
         })
-        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
+        .RequireAuthorization(p => p.RequireRole("admin", "revizor"));
 
-        group.MapGet("/{planId}" , async (ReportHandler handler, Guid planId, CancellationToken ct) =>
-        { 
+        group.MapGet("/{planId}", async (ReportHandler handler, Guid planId, CancellationToken ct) =>
+        {
             var result = await handler.GetRecordsByPlan(planId, ct);
             return Results.Ok(ApiResponses<Dictionary<string, List<RecordItem>>>.Ok(result));
         })
         .RequireAuthorization("admin");
 
-        group.MapGet("/{reportId}/download", async (ReportHandler handler, IConfiguration cfg, Guid reportId, CancellationToken ct) =>
+        group.MapGet("/{reportId}/download", async (
+            ReportHandler handler,
+            IConfiguration cfg,
+            Guid reportId,
+            CancellationToken ct
+            ) =>
         {
             var report = await handler.GetByIdAsync(reportId, ct);
-            if (report==null) return Results.NotFound(
+            if (report == null) return Results.NotFound(
                                         ApiResponses.Fail(
                                         """
                                         report not found, try to generate report use next link '/planId/generate' . where planId - your necessary plan 
@@ -55,7 +60,7 @@ public static class ReportEndpoints
                 fileDownloadName: $"{report.Plan.PeriodStart.Month}_{report.Plan.PeriodStart.Year}.xlsx"
             );
         })
-        .RequireAuthorization(p=> p.RequireRole("admin","revizor"));
+        .RequireAuthorization(p => p.RequireRole("admin", "revizor"));
 
         return app;
     }

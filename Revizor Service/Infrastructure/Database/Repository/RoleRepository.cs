@@ -8,7 +8,7 @@ public class RoleRepository(AppDbContext db) : IRoleRepoitory
 {
     public async Task AddAsync(Role role, CancellationToken ct)
     {
-        await db.Roles.AddAsync(role,ct);
+        await db.Roles.AddAsync(role, ct);
     }
 
     public void DeleteAsync(Role role, CancellationToken ct)
@@ -23,7 +23,7 @@ public class RoleRepository(AppDbContext db) : IRoleRepoitory
 
     public Task<Role?> GetByIdAsync(int roleId, CancellationToken ct)
     {
-        return db.Roles.FirstOrDefaultAsync(r=> r.Id == roleId, ct);
+        return db.Roles.FirstOrDefaultAsync(r => r.Id == roleId, ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)

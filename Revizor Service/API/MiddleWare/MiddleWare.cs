@@ -5,7 +5,7 @@ namespace Revizor_Service.API.MiddleWare;
 
 public static class MiddleWare
 {
-    public static void RegisterMiddleWare (this WebApplication AppBuilder)
+    public static void RegisterMiddleWare(this WebApplication AppBuilder)
     {
         var app = AppBuilder;
         app.UseExceptionHandler(errorApp =>
@@ -13,9 +13,9 @@ public static class MiddleWare
             errorApp.Run(async context =>
             {
                 var ex = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-                
+
                 var (statusCode, message, code) = ErrorHandler.GetError(ex);
-                
+
                 context.Response.StatusCode = statusCode;
                 await context.Response.WriteAsJsonAsync(ApiResponses.Fail(message, code));
             });

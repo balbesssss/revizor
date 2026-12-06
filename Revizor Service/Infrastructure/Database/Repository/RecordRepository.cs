@@ -8,12 +8,12 @@ public class RecordRepository(AppDbContext db) : IRecordRepoitory
 {
     public Task<Record?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return db.Records.FirstOrDefaultAsync(r=>r.Id == id,ct);
+        return db.Records.FirstOrDefaultAsync(r => r.Id == id, ct);
     }
 
     public async Task AddAsync(Record record, CancellationToken ct)
     {
-        await db.Records.AddAsync(record,ct);
+        await db.Records.AddAsync(record, ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)
@@ -23,6 +23,6 @@ public class RecordRepository(AppDbContext db) : IRecordRepoitory
 
     public async Task<bool> ExistRecordByAssigmentId(Guid assigmentId, CancellationToken ct)
     {
-        return await db.Records.FirstOrDefaultAsync(r=> r.PlanAssigmentId == assigmentId, ct) != null;  
+        return await db.Records.FirstOrDefaultAsync(r => r.PlanAssigmentId == assigmentId, ct) != null;
     }
 }

@@ -7,7 +7,8 @@ using Revizor_Service.Application.Handler;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Infrastructure.Database;
 using Revizor_Service.Infrastructure.Database.Repository;
-using Revizor_Service.Infrastructure.ReportXML;
+using Revizor_Service.Infrastructure.ExportPlan;
+using Revizor_Service.Infrastructure.ReportDocument;
 using Revizor_Service.Infrastructure.Security;
 using Revizor_Service.Services;
 
@@ -15,7 +16,7 @@ namespace Revizor_Service.API.Extension;
 
 public static class ServicesBuilder
 {
-    public static void RegisterServices (this WebApplicationBuilder builder)
+    public static void RegisterServices(this WebApplicationBuilder builder)
     {
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddOpenApi();
@@ -41,21 +42,22 @@ public static class ServicesBuilder
         builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
         builder.Services.AddScoped<IJwtProvider, JWT>();
         builder.Services.AddScoped<IRefreshTokenProvider, RefreshToken>();
+        builder.Services.AddScoped<IPlanExportService, PlanExportService>();
 
         builder.Services.AddSwaggerGen(opt =>
         {
             opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
-                Name="Authoriation",
-                Description="JWT",
-                In=ParameterLocation.Header,
-                Type=SecuritySchemeType.Http,
-                Scheme=JwtBearerDefaults.AuthenticationScheme,
-                BearerFormat="JWT"
+                Name = "Authoriation",
+                Description = "JWT",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.Http,
+                Scheme = JwtBearerDefaults.AuthenticationScheme,
+                BearerFormat = "JWT"
             });
             opt.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
             {
-                [new OpenApiSecuritySchemeReference("Bearer",doc)] =[] 
+                [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
             });
         });
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(opt =>
@@ -63,12 +65,12 @@ public static class ServicesBuilder
             opt.TokenValidationParameters = new TokenValidationParameters
             {
                 ValidateAudience = true,
-                ValidateLifetime=true,
-                ValidateIssuer=true,
-                ValidateIssuerSigningKey=true,
-                ValidIssuer=builder.Configuration["JWT:Issuer"],
-                ValidAudience=builder.Configuration["JWT:Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"]!)), 
+                ValidateLifetime = true,
+                ValidateIssuer = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = builder.Configuration["JWT:Issuer"],
+                ValidAudience = builder.Configuration["JWT:Audience"],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"]!)),
                 ClockSkew = TimeSpan.Zero
             };
         });

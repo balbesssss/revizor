@@ -11,7 +11,7 @@ public class FacilityRepository(AppDbContext db) : IFacilityRepository
         await db.Facilities.AddAsync(facility, ct);
     }
 
-    public async Task SaveChangesAsync (CancellationToken ct)
+    public async Task SaveChangesAsync(CancellationToken ct)
     {
         await db.SaveChangesAsync(ct);
     }
@@ -28,6 +28,6 @@ public class FacilityRepository(AppDbContext db) : IFacilityRepository
 
     public Task<Facility?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return db.Facilities.FirstOrDefaultAsync(f=> f.Id == id, ct);
+        return db.Facilities.FirstOrDefaultAsync(f => f.Id == id, ct);
     }
 }

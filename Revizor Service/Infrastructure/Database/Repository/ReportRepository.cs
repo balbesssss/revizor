@@ -9,12 +9,12 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
 {
     public async Task AddAsync(Report report, CancellationToken ct)
     {
-        await db.Reports.AddAsync(report,ct);
+        await db.Reports.AddAsync(report, ct);
     }
 
     public async Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid planId, CancellationToken ct)
     {
-        var plan = await db.Plans.FirstOrDefaultAsync(p=> p.Id == planId,ct);
+        var plan = await db.Plans.FirstOrDefaultAsync(p => p.Id == planId, ct);
         if (plan == null) return [];
 
         var assignments = await db.PlanAssigments
@@ -25,7 +25,7 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
 
         var records = await db.Records
             .Where(r => r.PlanAssigment.PlanId == planId)
-            .Include(r=> r.PlanAssigment)
+            .Include(r => r.PlanAssigment)
             .ToListAsync(ct);
 
         var result = assignments
@@ -42,15 +42,15 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
                     {
                         FacilityTitle = a.Facility!.Title,
                         FacilityLocation = a.Facility.Location,
-                        StartAt = record != null 
-                            ? TimeOnly.FromDateTime(record.PlanAssigment.PassAt) 
+                        StartAt = record != null
+                            ? TimeOnly.FromDateTime(record.PlanAssigment.PassAt)
                             : TimeOnly.MinValue,
                         EndAt = record?.EndAt ?? TimeOnly.MinValue,
                         PassegeWay = record?.PassageWay ?? 0f
                     };
                 }).ToList()
             })
-            .ToDictionary(p=> p.FullName, p=> p.Resords);
+            .ToDictionary(p => p.FullName, p => p.Resords);
         return result;
     }
 
@@ -58,34 +58,36 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
     {
         var results = db.Reports
                 .AsNoTracking()
-                .Select(p=> new DataReportToFront {
+                .Select(p => new DataReportToFront
+                {
                     Id = p.Id,
                     PlanId = p.Plan!.Id,
                     Name = p.Plan.Name,
                     PeriodStart = p.Plan.PeriodStart,
                     PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
-                    }).ToListAsync(ct);
+                }).ToListAsync(ct);
         return results;
     }
 
     public Task<List<DataReportToFront>> GetMyAsync(Guid userId, CancellationToken ct)
     {
-                var results = db.Reports
-                .AsNoTracking()
-                .Where(r=> r.UserId == userId)
-                .Select(p=> new DataReportToFront {
-                    Id = p.Id,
-                    PlanId = p.Plan!.Id,
-                    Name = p.Plan.Name,
-                    PeriodStart = p.Plan.PeriodStart,
-                    PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
-                    }).ToListAsync(ct);
-        return results; 
+        var results = db.Reports
+        .AsNoTracking()
+        .Where(r => r.UserId == userId)
+        .Select(p => new DataReportToFront
+        {
+            Id = p.Id,
+            PlanId = p.Plan!.Id,
+            Name = p.Plan.Name,
+            PeriodStart = p.Plan.PeriodStart,
+            PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
+        }).ToListAsync(ct);
+        return results;
     }
 
     public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return db.Reports.Include(r=> r.Plan).FirstOrDefaultAsync(p=> p.Id == id, ct);
+        return db.Reports.Include(r => r.Plan).FirstOrDefaultAsync(p => p.Id == id, ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)

@@ -2,9 +2,9 @@ namespace Revizor_Service.Domain.Entity;
 
 public class Plan
 {
-    public Guid Id {get;private set;}
+    public Guid Id { get; private set; }
     private string _name;
-    public string Name 
+    public string Name
     {
         get => _name;
         private set
@@ -13,14 +13,14 @@ public class Plan
             _name = value;
         }
     }
-    public DateTime CreatedAt {get;private set;}
-    public Guid CreatedById {get;private set;}
-    public User CreatedBy {get;private set;}
-    public DateOnly PeriodStart {get;private set;}
-    public DateOnly? PeriodEnd {get;private set;}
-    public bool IsArchived {get;private set;} = false;
+    public DateTime CreatedAt { get; private set; }
+    public Guid CreatedById { get; private set; }
+    public User CreatedBy { get; private set; }
+    public DateOnly PeriodStart { get; private set; }
+    public DateOnly? PeriodEnd { get; private set; }
+    public bool IsArchived { get; private set; } = false;
 
-    private Plan() {}
+    private Plan() { }
 
     public Plan
     (
@@ -33,7 +33,7 @@ public class Plan
         Name = name; CreatedAt = DateTime.UtcNow; CreatedById = createdBy;
         PeriodStart = periodStart;
 
-        if ( periodEnd == null ) PeriodEnd = periodStart.AddMonths(1);
+        if (periodEnd == null) PeriodEnd = periodStart.AddMonths(1);
         else { PeriodEnd = periodEnd; }
     }
 

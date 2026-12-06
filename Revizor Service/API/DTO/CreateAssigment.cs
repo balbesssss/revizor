@@ -4,7 +4,7 @@ public record CreateAssigment
 (
     Guid PlanId,
     Guid FacilityId,
-    DateTime PassAt, 
+    DateTime PassAt,
     Guid PassById,
     Guid? ResponsiblePersonId = null
 );

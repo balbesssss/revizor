@@ -6,11 +6,11 @@ namespace Revizor_Service.Application.Interface;
 
 public interface IUserRepository
 {
-    Task<User?> GetUserByRefreshToken (string hashRefreshToken, CancellationToken ct);
+    Task<User?> GetUserByRefreshToken(string hashRefreshToken, CancellationToken ct);
     Task<User?> GetUserToLogin(LoginCommand dto, CancellationToken ct);
     void DeleteAsync(User user);
     Task<User?> GetByIdAsync(Guid id, CancellationToken ct);
     Task AddAsync(User user, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
-    Task<List<UserResponse>> GetAllAsync(CancellationToken ct); 
+    Task<List<UserResponse>> GetAllAsync(CancellationToken ct);
 }

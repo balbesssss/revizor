@@ -8,13 +8,13 @@ namespace Revizor_Service.API.Endoints;
 
 public static class FacilityEndpoints
 {
-    public static IEndpointRouteBuilder FacilityBuilderEndpoints (this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder FacilityBuilderEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("facility")
             .WithTags("Facility")
             .RequireAuthorization("admin");
-        
-        group.MapGet("/", async (FacilityHandler handler,CancellationToken ct) => 
+
+        group.MapGet("/", async (FacilityHandler handler, CancellationToken ct) =>
         {
             var res = await handler.GetAllAsync(ct);
             return Results.Ok(res);
@@ -22,24 +22,24 @@ public static class FacilityEndpoints
 
         group.MapPost("/", async (FacilityHandler handler, CreateFacilityCommand dto, CancellationToken ct) =>
         {
-            await handler.CreateAsync(dto,ct);
-            return Results.Created("/facilities/",ApiResponses.Ok("Facility is created"));
+            await handler.CreateAsync(dto, ct);
+            return Results.Created("/facilities/", ApiResponses.Ok("Facility is created"));
         });
 
         group.MapDelete("/{facilityId}", async (FacilityHandler handler, Guid facilityId, CancellationToken ct) =>
         {
-            var facility = handler.DeleteAsync(facilityId,ct);
+            var facility = handler.DeleteAsync(facilityId, ct);
             return Results.NoContent();
         });
 
         group.MapGet("/{facilityId}", async (FacilityHandler handler, Guid facilityId, CancellationToken ct) =>
         {
-            var facility = await handler.GetByIdAsync(facilityId,ct);
+            var facility = await handler.GetByIdAsync(facilityId, ct);
             if (facility == null) return Results.NotFound(ApiResponses.Fail("facility not found", ExceptionCode.NotFound));
             return Results.Ok(ApiResponses<Facility>.Ok(data: facility));
         });
 
-        group.MapPatch("/{facilityId}",async (FacilityHandler handler, Guid facilityId, FacilityUpdate dto, CancellationToken ct ) =>
+        group.MapPatch("/{facilityId}", async (FacilityHandler handler, Guid facilityId, FacilityUpdate dto, CancellationToken ct) =>
         {
             var facility = handler.UpdateAsync(facilityId, dto, ct);
             return Results.NoContent();

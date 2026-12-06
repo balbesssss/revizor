@@ -3,7 +3,7 @@ using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Infrastructure.Database;
 
-public class AppDbContext (DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<User> Users => Set<User>();
@@ -33,9 +33,9 @@ public class AppDbContext (DbContextOptions<AppDbContext> options) : DbContext(o
             e.Property(u => u.Password).IsRequired();
             e.Property(u => u.CreatedAt).HasDefaultValueSql("now()");
             e.Property(u => u.RefreshToken).HasMaxLength(50);
-            e.HasIndex(u=> new {u.FirstName, u.SecondName, u.LastName}).IsUnique().HasDatabaseName("idx_fullname");
+            e.HasIndex(u => new { u.FirstName, u.SecondName, u.LastName }).IsUnique().HasDatabaseName("idx_fullname");
 
-            e.HasOne(u=> u.Role).WithMany().HasForeignKey(u=>u.RoleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(u => u.Role).WithMany().HasForeignKey(u => u.RoleId).OnDelete(DeleteBehavior.Restrict);
         });
 
         mb.Entity<Facility>(e =>
@@ -79,13 +79,13 @@ public class AppDbContext (DbContextOptions<AppDbContext> options) : DbContext(o
         {
             e.HasKey(pa => pa.Id);
             e.Property(pa => pa.Id).HasDefaultValueSql("gen_random_uuid()");
-            e.HasOne(u=> u.Plan).WithMany().HasForeignKey(u=>u.PlanId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(u=> u.Facility).WithMany().HasForeignKey(u=> u.FacilityId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(u=> u.PassBy).WithMany().HasForeignKey(u=> u.PassById).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(u=> u.ResponsiblePerson).WithMany().HasForeignKey(u=> u.ResponsiblePersonId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(u => u.Plan).WithMany().HasForeignKey(u => u.PlanId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(u => u.Facility).WithMany().HasForeignKey(u => u.FacilityId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(u => u.PassBy).WithMany().HasForeignKey(u => u.PassById).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(u => u.ResponsiblePerson).WithMany().HasForeignKey(u => u.ResponsiblePersonId).OnDelete(DeleteBehavior.SetNull);
         });
 
-        mb.Entity<Report>(e =>  
+        mb.Entity<Report>(e =>
         {
             e.HasKey(r => r.Id);
             e.Property(r => r.Id).HasDefaultValueSql("gen_random_uuid()");
@@ -98,11 +98,11 @@ public class AppDbContext (DbContextOptions<AppDbContext> options) : DbContext(o
                 .WithMany()
                 .HasForeignKey(r => r.PlanId)
                 .OnDelete(DeleteBehavior.Restrict);
-                
+
             e.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
-}
+    }
 }

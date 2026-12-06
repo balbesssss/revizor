@@ -6,7 +6,7 @@ namespace Revizor_Service.Services;
 
 public class RefreshToken : IRefreshTokenProvider
 {
-    public string GenerateRefreshToken() 
+    public string GenerateRefreshToken()
     {
         var randomNumber = new byte[32];
         using var rnd = RandomNumberGenerator.Create();

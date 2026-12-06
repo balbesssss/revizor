@@ -5,8 +5,8 @@ using Revizor_Service.Application.Response;
 namespace Revizor_Service.Application.Handler;
 
 public class ReportHandler(
-    IReportRepoitory repo, 
-    IUserRepository userRepository, 
+    IReportRepoitory repo,
+    IUserRepository userRepository,
     ICurrentUserService currentUser,
     IReportService reportService,
     IReportRepoitory reportRepoitory
@@ -19,13 +19,13 @@ public class ReportHandler(
 
         if (currentUser.IsAdmin)
             filepath = reportService.CreateDocumentReportAdmin(recordsByUser, DateTime.Now);
-        
+
         else
         {
             var user = await userRepository.GetByIdAsync(currentUser.UserId, ct) ?? throw new UnauthorizedAccessException("user not authorizated");
             filepath = reportService.CreateDocumentReportRevizor(user.GetInitialsFullName(), recordsByUser[user.GetFullName()], DateTime.Now);
         }
-        await repo.AddAsync(new Report (currentUser.UserId, planId, filepath), ct);
+        await repo.AddAsync(new Report(currentUser.UserId, planId, filepath), ct);
         await repo.SaveChangesAsync(ct);
     }
 
@@ -34,12 +34,12 @@ public class ReportHandler(
         return reportRepoitory.GetRecordsByPlan(plaId, ct);
     }
 
-    public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct) => 
+    public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct) =>
         repo.GetAllAsync(ct);
 
-    public Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct) => 
+    public Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct) =>
         repo.GetMyAsync(currentUser.UserId, ct);
 
-    public Task<Report?> GetByIdAsync(Guid id,CancellationToken ct) =>
+    public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct) =>
         repo.GetByIdAsync(id, ct);
 }

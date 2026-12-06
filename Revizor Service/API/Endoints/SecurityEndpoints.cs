@@ -10,32 +10,32 @@ namespace Revizor_Service.API.Endoints;
 
 public static class SecurityEndpoints
 {
-    public static IEndpointRouteBuilder ServiceBuilderEndpoints (this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder ServiceBuilderEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/service")
             .WithTags("Service");
-            
+
         group.MapPost("/login", async (SecurityHandler securityHandler, HttpContext httpContext, LoginCommand dto, CancellationToken ct) =>
         {
             var authData = await securityHandler.Login(dto, ct);
-            
+
             httpContext.AppendCookiesInfo("refreshToken", authData.RefreshToken, authData.RefreshExpireTime);
 
             return Results.Ok(
-                ApiResponses<Token>.Ok(new Token() {AccessToken = authData.AccessToken}));
+                ApiResponses<Token>.Ok(new Token() { AccessToken = authData.AccessToken }));
         });
 
         group.MapPost("/refresh", async (SecurityHandler securityHandler, HttpContext httpContext, CancellationToken ct) =>
         {
             var refreshToken = httpContext.Request.Cookies["refreshToken"];
             if (refreshToken == null) return Results.Unauthorized();
-            
+
             var authData = await securityHandler.Refresh(refreshToken, ct);
-            
+
             httpContext.AppendCookiesInfo("refreshToken", authData!.RefreshToken, authData.RefreshExpireTime);
 
             return Results.Ok(
-                ApiResponses<Token>.Ok(new Token() {AccessToken = authData.AccessToken}));
+                ApiResponses<Token>.Ok(new Token() { AccessToken = authData.AccessToken }));
         });
 
         group.MapGet("/users/me", async (SecurityHandler securityHandler, HttpContext http, CancellationToken ct) =>
@@ -49,15 +49,15 @@ public static class SecurityEndpoints
 
             return Results.NoContent();
         })
-        .RequireAuthorization(policy => policy.RequireRole("admin","revizor"));
+        .RequireAuthorization(policy => policy.RequireRole("admin", "revizor"));
 
         group.MapPost("/users/me/change-password/", async (SecurityHandler securityHandler, string password, CancellationToken ct) =>
-        {   
+        {
             await securityHandler.SetPassword(password, ct);
             return Results.NoContent();
         })
-        .RequireAuthorization(policy => policy.RequireRole("admin","revizor"));
-        
+        .RequireAuthorization(policy => policy.RequireRole("admin", "revizor"));
+
         return app;
     }
 }

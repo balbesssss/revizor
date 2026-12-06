@@ -8,16 +8,16 @@ namespace Revizor_Service.API.Endoints;
 
 public static class RoleEndpoints
 {
-    public static IEndpointRouteBuilder RoleBuilderEndoints (this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder RoleBuilderEndoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/roles")
             .WithTags("Role")
             .RequireAuthorization("admin");
 
-        group.MapGet("/", async (RoleHandler handler, CancellationToken ct) => 
+        group.MapGet("/", async (RoleHandler handler, CancellationToken ct) =>
         {
             var res = await handler.GetAllAsync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<Role>>.Ok(res)); 
+            return Results.Ok(ApiResponses<IEnumerable<Role>>.Ok(res));
         });
 
         group.MapPost("/", async (RoleHandler handler, CreateRoleCommand dto, CancellationToken ct) =>
@@ -38,12 +38,12 @@ public static class RoleEndpoints
             return role != null ? Results.Ok(ApiResponses<Role>.Ok(data: role)) : Results.NotFound(ApiResponses.Fail("Role does not exists", ExceptionCode.DoesNotExists));
         });
 
-        group.MapPatch("/{roleId}",async (RoleHandler handler, int roleId, RoleUpdate dto, CancellationToken ct) =>
+        group.MapPatch("/{roleId}", async (RoleHandler handler, int roleId, RoleUpdate dto, CancellationToken ct) =>
         {
             await handler.UpdateAsync(roleId, dto.Name, ct);
             return Results.NoContent();
         });
-        
+
         return app;
     }
 }

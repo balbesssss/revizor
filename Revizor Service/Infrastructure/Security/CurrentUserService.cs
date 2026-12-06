@@ -6,7 +6,7 @@ namespace Revizor_Service.Infrastructure.Security;
 public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
     private ClaimsPrincipal? User => httpContextAccessor.HttpContext?.User;
-    public Guid UserId 
+    public Guid UserId
     {
         get
         {

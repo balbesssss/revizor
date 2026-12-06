@@ -7,5 +7,5 @@ public interface IRecordRepoitory
     Task<bool> ExistRecordByAssigmentId(Guid assigmentId, CancellationToken ct);
     Task<Record?> GetByIdAsync(Guid recordId, CancellationToken ct);
     Task AddAsync(Record record, CancellationToken ct);
-    Task SaveChangesAsync (CancellationToken ct);
+    Task SaveChangesAsync(CancellationToken ct);
 }

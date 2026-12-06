@@ -23,12 +23,12 @@ public class PlanRepository(AppDbContext db) : IPlanRepoitory
 
     public Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return db.Plans.FirstOrDefaultAsync(p=>p.Id == id, ct);
+        return db.Plans.FirstOrDefaultAsync(p => p.Id == id, ct);
     }
 
     public Task<Plan?> GetCurrentPlan(CancellationToken ct)
     {
-        return db.Plans.Where(p=> !p.IsArchived ).FirstOrDefaultAsync(ct);
+        return db.Plans.Where(p => !p.IsArchived).FirstOrDefaultAsync(ct);
     }
 
     public async Task SaveChangesAsync(CancellationToken ct)

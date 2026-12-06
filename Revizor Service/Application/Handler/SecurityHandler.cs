@@ -6,18 +6,18 @@ namespace Revizor_Service.Application.Handler;
 
 public class SecurityHandler(
     IUserRepository repoUser,
-    IJwtProvider jwt, 
+    IJwtProvider jwt,
     IPasswordHasher hasher,
     IRefreshTokenProvider refreshTokenProvider,
     ICurrentUserService currentUserService
 )
 {
-    public async Task<AuthData> Login (LoginCommand dto, CancellationToken ct)
+    public async Task<AuthData> Login(LoginCommand dto, CancellationToken ct)
     {
-        var user = await repoUser.GetUserToLogin(dto,ct) ?? throw new KeyNotFoundException("user not found");
+        var user = await repoUser.GetUserToLogin(dto, ct) ?? throw new KeyNotFoundException("user not found");
 
         if (!hasher.Verify(dto.Password, user.Password)) throw new UnauthorizedAccessException("user not found");
-        
+
         var newRefresh = refreshTokenProvider.GenerateRefreshToken();
         var newRefreshHash = refreshTokenProvider.HashRefreshToken(newRefresh);
 
@@ -31,11 +31,11 @@ public class SecurityHandler(
     public async Task<AuthData?> Refresh(string refreshToken, CancellationToken ct)
     {
         var refreshHash = refreshTokenProvider.HashRefreshToken(refreshToken);
-            
-        var user = await repoUser.GetUserByRefreshToken(refreshHash, ct);
-        if (user==null) return null;
 
-        if (user.RefreshExpireTime is null || user.RefreshExpireTime < DateTime.UtcNow) 
+        var user = await repoUser.GetUserByRefreshToken(refreshHash, ct);
+        if (user == null) return null;
+
+        if (user.RefreshExpireTime is null || user.RefreshExpireTime < DateTime.UtcNow)
         {
             user.RevokeRefresh();
             await repoUser.SaveChangesAsync(ct);
@@ -52,7 +52,7 @@ public class SecurityHandler(
 
     public async Task<CurrentUser> GetInfoOfCurrentUser(CancellationToken ct)
     {
-        var user = await repoUser.GetByIdAsync(currentUserService.UserId,ct) ?? throw new UnauthorizedAccessException("user not found");
+        var user = await repoUser.GetByIdAsync(currentUserService.UserId, ct) ?? throw new UnauthorizedAccessException("user not found");
 
         return new CurrentUser(user.Id, user.FirstName, user.SecondName, user.LastName, user.Role!.Name, user.CreatedAt);
     }
@@ -61,7 +61,7 @@ public class SecurityHandler(
     {
         var userId = currentUserService.UserId;
 
-        var user = await repoUser.GetByIdAsync(userId, ct); 
+        var user = await repoUser.GetByIdAsync(userId, ct);
         if (user == null) return;
 
         user.SetPassword(hasher.Hash(password));

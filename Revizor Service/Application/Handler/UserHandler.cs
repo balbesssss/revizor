@@ -13,12 +13,12 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
         var user = new User(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
         var hashPassword = hasher.Hash(dto.Password);
         user.SetPassword(hashPassword);
-        await repo.AddAsync(user,ct);
+        await repo.AddAsync(user, ct);
         await repo.SaveChangesAsync(ct);
         return user.Id;
     }
 
-    public Task<User?> GetByIdAsync(Guid id,CancellationToken ct)
+    public Task<User?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         return repo.GetByIdAsync(id, ct);
     }
@@ -27,22 +27,22 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
     {
         var user = await GetByIdAsync(userId, ct) ?? throw new KeyNotFoundException("user not found");
         return new UserResponse()
-            {
-                Id = user.Id,
-                FullName = user.GetFullName(),
-                Role = user.Role!.Name,
-                CreatedAt = user.CreatedAt
-            };
+        {
+            Id = user.Id,
+            FullName = user.GetFullName(),
+            Role = user.Role!.Name,
+            CreatedAt = user.CreatedAt
+        };
     }
 
     public async Task UpdateAsync(Guid id, UserUpdate dto, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id,ct);
+        var user = await GetByIdAsync(id, ct);
         if (user == null) return;
         user.Update(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
         await repo.SaveChangesAsync(ct);
-    } 
-    
+    }
+
     public async Task<List<UserResponse>> GetAllAsync(CancellationToken ct)
     {
         return await repo.GetAllAsync(ct);
@@ -50,23 +50,23 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id,ct);
+        var user = await GetByIdAsync(id, ct);
         if (user == null) return;
         repo.DeleteAsync(user);
         await repo.SaveChangesAsync(ct);
-    } 
+    }
 
-    public async Task ArchiveUser (Guid id, CancellationToken ct)
+    public async Task ArchiveUser(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id,ct);
+        var user = await GetByIdAsync(id, ct);
         if (user == null) return;
         user.Archive();
         await repo.SaveChangesAsync(ct);
     }
 
-    public async Task UnarchiveUser (Guid id, CancellationToken ct)
+    public async Task UnarchiveUser(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id,ct);
+        var user = await GetByIdAsync(id, ct);
         if (user == null) return;
         user.Unarchive();
         await repo.SaveChangesAsync(ct);
@@ -74,7 +74,7 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
 
     public async Task UpdateRefreshData(Guid userId, string refreshData, DateTime refreshExpires, CancellationToken ct)
     {
-        var user = await GetByIdAsync(userId,ct);
+        var user = await GetByIdAsync(userId, ct);
         if (user == null) return;
         user.UpdateRefreshData(refreshData, refreshExpires);
         await repo.SaveChangesAsync(ct);

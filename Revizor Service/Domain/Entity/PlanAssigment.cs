@@ -2,22 +2,22 @@ namespace Revizor_Service.Domain.Entity;
 
 public class PlanAssigment
 {
-    public Guid Id {get;private set;}
-    public Guid PlanId {get;private set;}
-    public Plan? Plan {get;private set;}
-    public Guid FacilityId {get;private set;}
-    public Facility? Facility {get;private set;}
-    public DateTime PassAt {get;private set;}
-    public Guid PassById {get;private set;}
-    public User? PassBy {get;private set;}
-    public Guid? ResponsiblePersonId {get;private set;} = null;
-    public User? ResponsiblePerson {get;private set;}
+    public Guid Id { get; private set; }
+    public Guid PlanId { get; private set; }
+    public Plan? Plan { get; private set; }
+    public Guid FacilityId { get; private set; }
+    public Facility? Facility { get; private set; }
+    public DateTime PassAt { get; private set; }
+    public Guid PassById { get; private set; }
+    public User? PassBy { get; private set; }
+    public Guid? ResponsiblePersonId { get; private set; } = null;
+    public User? ResponsiblePerson { get; private set; }
 
-    private PlanAssigment() {}
+    private PlanAssigment() { }
 
     public PlanAssigment(Guid planId, Guid facilityId, DateTime passAt, Guid passById, Guid? responsiblePersonId = null)
     {
-        PlanId = planId; FacilityId = facilityId; PassAt = passAt; 
+        PlanId = planId; FacilityId = facilityId; PassAt = passAt;
         PassById = passById; ResponsiblePersonId = responsiblePersonId;
     }
 

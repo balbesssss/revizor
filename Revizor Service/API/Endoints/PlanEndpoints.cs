@@ -8,12 +8,12 @@ namespace Revizor_Service.API.Endoints;
 
 public static class PlanEndpoints
 {
-    public static IEndpointRouteBuilder PlanBuilderEndpoint ( this IEndpointRouteBuilder app )
+    public static IEndpointRouteBuilder PlanBuilderEndpoint(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/plan")
             .WithTags("Plan");
 
-        group.MapGet("/", async (PlanHandler handler, CancellationToken ct) => 
+        group.MapGet("/", async (PlanHandler handler, CancellationToken ct) =>
         {
             var res = await handler.GetAllASync(ct);
             return Results.Ok(ApiResponses<IEnumerable<Plan>>.Ok(res));
@@ -31,13 +31,13 @@ public static class PlanEndpoints
         group.MapPost("/", async (PlanHandler handler, CreatePlanCommand dto, CancellationToken ct) =>
         {
             await handler.CreateAsync(dto, ct);
-            return Results.Created("/plan/",ApiResponses.Ok("Plan is created"));    
+            return Results.Created("/plan/", ApiResponses.Ok("Plan is created"));
         })
         .RequireAuthorization("admin");
 
-        group.MapPatch("/{planId}",async (PlanHandler handler, Guid planId, PlanUpdate dto, CancellationToken ct) =>
+        group.MapPatch("/{planId}", async (PlanHandler handler, Guid planId, PlanUpdate dto, CancellationToken ct) =>
         {
-            await handler.UpdateAsync(planId,dto,ct);
+            await handler.UpdateAsync(planId, dto, ct);
             return Results.NoContent();
         })
         .RequireAuthorization("admin");
@@ -45,7 +45,7 @@ public static class PlanEndpoints
         group.MapDelete("/{planId}", async (PlanHandler handler, Guid planId, CancellationToken ct) =>
         {
             await handler.DeleteAsync(planId, ct);
-            return Results.NoContent();     
+            return Results.NoContent();
         })
         .RequireAuthorization("admin");
 

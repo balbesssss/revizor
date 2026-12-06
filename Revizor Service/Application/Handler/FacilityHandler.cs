@@ -15,7 +15,7 @@ public class FacilityHandler(IFacilityRepository repo)
     public async Task CreateAsync(CreateFacilityCommand dto, CancellationToken ct)
     {
         var facility = new Facility(dto.Title, dto.Location);
-        await repo.AddAsync(facility,ct);
+        await repo.AddAsync(facility, ct);
         await repo.SaveChangesAsync(ct);
     }
 
@@ -25,18 +25,18 @@ public class FacilityHandler(IFacilityRepository repo)
         if (facility == null) return;
         facility.Update(dto.Title, dto.Location);
         await repo.SaveChangesAsync(ct);
-    } 
+    }
 
-    public Task<Facility?> GetByIdAsync(Guid id,CancellationToken ct)
+    public Task<Facility?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         return repo.GetByIdAsync(id, ct);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var facility = await repo.GetByIdAsync(id,ct);
+        var facility = await repo.GetByIdAsync(id, ct);
         if (facility == null) return;
         repo.DeleteAsync(facility);
         await repo.SaveChangesAsync(ct);
-    } 
+    }
 }

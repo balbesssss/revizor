@@ -13,7 +13,7 @@ public class PlanHandler(
     public async Task CreateAsync(CreatePlanCommand dto, CancellationToken ct)
     {
         var assigment = new Plan(dto.Name, currentUserService.UserId, dto.PeriodStart, dto.PeriodEnd);
-        await repo.AddAsync(assigment,ct);
+        await repo.AddAsync(assigment, ct);
         await repo.SaveChangesAsync(ct);
     }
 
@@ -23,7 +23,7 @@ public class PlanHandler(
         if (plan == null) return;
         plan.Update(dto.Name, dto.PeriodEnd, dto.PeriodStart);
         await repo.SaveChangesAsync(ct);
-    } 
+    }
 
     public async Task ArchiveAsync(CancellationToken ct)
     {
@@ -43,13 +43,13 @@ public class PlanHandler(
     {
         return repo.GetCurrentPlan(ct);
     }
-    
+
     public Task<List<Plan>> GetAllASync(CancellationToken ct)
     {
         return repo.GetAllAsync(ct);
     }
 
-    public async Task<Plan?> GetByIdAsync(Guid id,CancellationToken ct)
+    public async Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         var plan = await repo.GetByIdAsync(id, ct);
         return plan;
@@ -57,9 +57,9 @@ public class PlanHandler(
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var plan = await repo.GetByIdAsync(id,ct);
+        var plan = await repo.GetByIdAsync(id, ct);
         if (plan == null) return;
         repo.DeleteAsync(plan);
         await repo.SaveChangesAsync(ct);
-    } 
+    }
 }

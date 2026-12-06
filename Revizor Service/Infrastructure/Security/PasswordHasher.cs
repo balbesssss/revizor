@@ -13,7 +13,7 @@ public class PasswordHasher : IPasswordHasher
     {
         if (string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(hashPassword))
             return false;
-            
+
         return BCrypt.Net.BCrypt.EnhancedVerify(password, hashPassword);
     }
 }
