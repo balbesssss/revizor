@@ -14,7 +14,7 @@ public class FacilityHandler(IFacilityRepository repo)
 
     public async Task CreateAsync(CreateFacilityCommand dto, CancellationToken ct)
     {
-        var facility = new Facility(dto.Title, dto.Location);
+        var facility = new Facility(dto.Title.Trim(), dto.Location.Trim());
         await repo.AddAsync(facility, ct);
         await repo.SaveChangesAsync(ct);
     }

@@ -57,7 +57,7 @@ public class PlanExportService : IPlanExportService
     private static ExportedFile BuildPDF(DataCurrentPlanOfAssigment data)
     {
         using var stream = new MemoryStream();
-        using (var writer = new PdfWriter($"{fileName}.pdf"))
+        using (var writer = new PdfWriter(stream))
         using (var pdf = new PdfDocument(writer))
         using (var document = new Document(pdf))
         {
@@ -77,7 +77,7 @@ public class PlanExportService : IPlanExportService
                 table.AddCell(item.FacilityTitle);
                 table.AddCell(item.FacilityLocation);
                 table.AddCell(item.PassAt.ToString("dd:MM:yyyy hh:mm:ss"));
-                table.AddCell(string.Join("|", item.Revizors));
+                table.AddCell(string.Join("|", item.Revizors.Select(r=> r.FullName)));
                 table.AddCell(item.ResponsiblePerson?.FullName ?? "underfiend");
             }
             document.Add(table);

@@ -17,7 +17,7 @@ public static class FacilityEndpoints
         group.MapGet("/", async (FacilityHandler handler, CancellationToken ct) =>
         {
             var res = await handler.GetAllAsync(ct);
-            return Results.Ok(res);
+            return Results.Ok(ApiResponses<List<Facility>>.Ok(res));
         });
 
         group.MapPost("/", async (FacilityHandler handler, CreateFacilityCommand dto, CancellationToken ct) =>
@@ -28,7 +28,7 @@ public static class FacilityEndpoints
 
         group.MapDelete("/{facilityId}", async (FacilityHandler handler, Guid facilityId, CancellationToken ct) =>
         {
-            var facility = handler.DeleteAsync(facilityId, ct);
+            await handler.DeleteAsync(facilityId, ct);
             return Results.NoContent();
         });
 

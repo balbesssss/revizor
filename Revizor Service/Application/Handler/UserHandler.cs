@@ -10,8 +10,8 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
 {
     public async Task<Guid> CreateAsync(CreateUserCommand dto, CancellationToken ct)
     {
-        var user = new User(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
-        var hashPassword = hasher.Hash(dto.Password);
+        var user = new User(dto.FirstName.Trim(), dto.SecondName.Trim(), dto.LastName.Trim(), dto.RoleId);
+        var hashPassword = hasher.Hash(dto.Password.Trim());
         user.SetPassword(hashPassword);
         await repo.AddAsync(user, ct);
         await repo.SaveChangesAsync(ct);

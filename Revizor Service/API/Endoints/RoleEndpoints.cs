@@ -22,7 +22,7 @@ public static class RoleEndpoints
 
         group.MapPost("/", async (RoleHandler handler, CreateRoleCommand dto, CancellationToken ct) =>
         {
-            await handler.CreateAsync(dto.Name, ct);
+            await handler.CreateAsync(dto.Name.Trim(), ct);
             return Results.Ok(ApiResponses.Ok("Role is created"));
         });
 

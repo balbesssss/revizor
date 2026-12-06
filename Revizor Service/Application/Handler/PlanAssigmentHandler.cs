@@ -45,14 +45,14 @@ public class PlanAssigmentHandler(
             .ToList();
         return new() { NamePlan = plan, Assigments = results };
     }
-    public async Task AddAsync(Guid id, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
+    public async Task AddAsync(Guid planId, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
     {
-        var plan = await repoPlan.GetByIdAsync(id, ct);
+        var plan = await repoPlan.GetByIdAsync(planId, ct);
         if (plan == null) return;
 
         if (dtos.Count == 0) return;
 
-        var assigments = dtos.Select(dto => new PlanAssigment(plan.Id, dto.FacilityId, dto.PassAt, dto.PassById, dto.ResponsiblePersonId)).ToList();
+        var assigments = dtos.Select(dto => new PlanAssigment(planId, dto.FacilityId, dto.PassAt, dto.PassById, dto.ResponsiblePersonId)).ToList();
         await repoAssigment.AddRangeAsync(assigments, ct);
         await repoAssigment.SaveChangesAsync(ct);
     }

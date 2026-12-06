@@ -12,7 +12,7 @@ public class PlanHandler(
 {
     public async Task CreateAsync(CreatePlanCommand dto, CancellationToken ct)
     {
-        var assigment = new Plan(dto.Name, currentUserService.UserId, dto.PeriodStart, dto.PeriodEnd);
+        var assigment = new Plan(dto.Name.Trim(), currentUserService.UserId, dto.PeriodStart, dto.PeriodEnd);
         await repo.AddAsync(assigment, ct);
         await repo.SaveChangesAsync(ct);
     }

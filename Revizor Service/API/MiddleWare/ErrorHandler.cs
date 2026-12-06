@@ -9,24 +9,20 @@ public static class ErrorHandler
 {
     public static (int Status, string Message, ExceptionCode Code) GetError(Exception? ex)
     {
+        if (ex is ArgumentException)
+            return (400, ex.Message, ExceptionCode.BadRequest);
+
         if (ex is UnauthorizedAccessException)
-        {
             return (401, ex.Message, ExceptionCode.Unauthorized);
-        }
+        
         if (ex is BadHttpRequestException)
-        {
             return (400, "Невалидный формат данных", ExceptionCode.ValidationError);
-        }
 
         if (ex is JsonException)
-        {
             return (400, "Ошибка парсинга JSON", ExceptionCode.ValidationError);
-        }
 
         if (ex is DbUpdateException dbEx && dbEx.InnerException is PostgresException innerPg)
-        {
             ex = innerPg;
-        }
 
         if (ex is PostgresException pg)
         {

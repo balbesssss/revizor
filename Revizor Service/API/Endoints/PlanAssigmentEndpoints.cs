@@ -27,7 +27,7 @@ public static class PlanAssigmentEndpoints
             CancellationToken ct) =>
         {
             await handler.AddAsync(planId, dtos, ct);
-            return Results.Ok(ApiResponses.Ok("Plan Assigments created"));
+            return Results.Created("",ApiResponses.Ok("Plan Assigments created"));
         });
 
         group.MapGet("/current", async (
