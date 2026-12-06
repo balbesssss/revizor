@@ -1,4 +1,4 @@
-namespace Revizor_Service.Application.Responses;
+namespace Revizor_Service.Application.Response;
 
 public class UserResponse
 {

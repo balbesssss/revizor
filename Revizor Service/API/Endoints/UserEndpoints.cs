@@ -2,8 +2,7 @@ using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
 using Revizor_Service.Application.Handler;
-using Revizor_Service.Application.Responses;
-using Revizor_Service.Services;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.API.Endoints;
 
@@ -18,7 +17,7 @@ public static class UserEndpoints
         group.MapGet("/", async (UserHandler handler, CancellationToken ct) => 
         {
             var users = await handler.GetAllAsync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<UserResponse>>.Ok(users));
+            return Results.Ok(ApiResponses<List<UserResponse>>.Ok(users));
         });
 
         group.MapPost("/", async (UserHandler handler, CreateUserCommand dto, CancellationToken ct) =>

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Handler;
@@ -22,7 +21,6 @@ public static class PlanAssigmentEndpoints
 
         group.MapPost("/{planId}", async (
             PlanAssigmentHandler handler, 
-            ClaimsPrincipal claims, 
             Guid planId, 
             List<CreatePlanAssigmentCommand> dtos, 
             CancellationToken ct) =>

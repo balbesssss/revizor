@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Revizor_Service.Services;
+namespace Revizor_Service.API.Contracts;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ExceptionCode

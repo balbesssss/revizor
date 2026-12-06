@@ -1,6 +1,6 @@
 using Revizor_Service.Application.Command.Security;
+using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
-using Revizor_Service.Responses;
 
 namespace Revizor_Service.Application.Interface;
 

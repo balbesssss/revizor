@@ -33,7 +33,6 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
         await repoRecord.SaveChangesAsync(ct);
         return record.Id;
     }
-
     public async Task UpdateAsync(Guid id, RecordUpdate dto, CancellationToken ct)
     {
         var record = await repoRecord.GetByIdAsync(id, ct);

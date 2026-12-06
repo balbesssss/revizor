@@ -35,6 +35,7 @@ public static class FacilityEndpoints
         group.MapGet("/{facilityId}", async (FacilityHandler handler, Guid facilityId, CancellationToken ct) =>
         {
             var facility = await handler.GetByIdAsync(facilityId,ct);
+            if (facility == null) return Results.NotFound(ApiResponses.Fail("facility not found", ExceptionCode.NotFound));
             return Results.Ok(ApiResponses<Facility>.Ok(data: facility));
         });
 

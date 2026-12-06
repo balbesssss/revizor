@@ -1,5 +1,6 @@
-using Revizor_Service.Extension;
-using Revizor_Service.Endoints;
+using Revizor_Service.API.Endoints;
+using Revizor_Service.API.Extension;
+using Revizor_Service.API.MiddleWare;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.RegisterServices();

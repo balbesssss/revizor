@@ -1,7 +1,6 @@
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Domain.Entity;
 using Revizor_Service.Application.Response;
-using Revizor_Service.Application.Command.Report;
 
 namespace Revizor_Service.Application.Handler;
 
@@ -9,46 +8,38 @@ public class ReportHandler(
     IReportRepoitory repo, 
     IUserRepository userRepository, 
     ICurrentUserService currentUser,
-    IReportService reportService
+    IReportService reportService,
+    IReportRepoitory reportRepoitory
 )
 {
     public async Task GenerateReport(Guid planId, CancellationToken ct)
     {
-        var isAdmin = currentUser.IsAdmin;
-        var user = await userRepository.GetByIdAsync(currentUser.UserId,ct) ?? throw new UnauthorizedAccessException();
-        var userReport = new UserReport(user.Id, user.GetFullNameForFileName(), user.GetFullName());
-        if (isAdmin)
-        {
-            var success = await reportService.CreateDocumentReportAdmin(planId, userReport, ct);
-            if (success == 0) return;
-            return; 
-        }
+        var recordsByUser = await reportRepoitory.GetRecordsByPlan(planId, ct);
+        string filepath;
+
+        if (currentUser.IsAdmin)
+            filepath = reportService.CreateDocumentReportAdmin(recordsByUser, DateTime.Now);
+        
         else
         {
-            var success = await reportService.CreateDocumentReportRevizor(planId, userReport, ct);
-            if (success == 0) return;
-            return;
+            var user = await userRepository.GetByIdAsync(currentUser.UserId, ct) ?? throw new UnauthorizedAccessException("user not authorizated");
+            filepath = reportService.CreateDocumentReportRevizor(user.GetInitialsFullName(), recordsByUser[user.GetFullName()], DateTime.Now);
         }
+        await repo.AddAsync(new Report (currentUser.UserId, planId, filepath), ct);
+        await repo.SaveChangesAsync(ct);
     }
 
-    public async Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct)
+    public Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid plaId, CancellationToken ct)
     {
-        return await repo.GetAllAsync(ct);
+        return reportRepoitory.GetRecordsByPlan(plaId, ct);
     }
 
-    public async Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct)
-    {
-        return await repo.GetMyAsync(currentUser.UserId, ct);
-    }
+    public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct) => 
+        repo.GetAllAsync(ct);
 
-    public async Task<Dictionary<string, List<RecordItem>>> GetReportsByPlan(Guid planId, CancellationToken ct)
-    {
-        return await repo.GetReportsByPlan(planId, ct);
-    }
+    public Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct) => 
+        repo.GetMyAsync(currentUser.UserId, ct);
 
-    public async Task<Report?> GetByIdAsync(Guid id,CancellationToken ct)
-    {
-        var report = await repo.GetByIdAsync(id, ct);
-        return report;
-    }
+    public Task<Report?> GetByIdAsync(Guid id,CancellationToken ct) =>
+        repo.GetByIdAsync(id, ct);
 }

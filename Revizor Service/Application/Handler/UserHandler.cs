@@ -2,7 +2,7 @@ using Revizor_Service.Application.Interface;
 using Revizor_Service.Domain.Entity;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
-using Revizor_Service.Application.Responses;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.Application.Handler;
 

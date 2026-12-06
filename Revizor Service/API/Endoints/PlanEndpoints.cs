@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
@@ -36,7 +35,7 @@ public static class PlanEndpoints
         })
         .RequireAuthorization("admin");
 
-        group.MapPatch("/{planId}",async (PlanHandler handler, Guid planId, ClaimsPrincipal claims, PlanUpdate dto, CancellationToken ct ) =>
+        group.MapPatch("/{planId}",async (PlanHandler handler, Guid planId, PlanUpdate dto, CancellationToken ct) =>
         {
             await handler.UpdateAsync(planId,dto,ct);
             return Results.NoContent();

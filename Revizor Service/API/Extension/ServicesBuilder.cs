@@ -1,23 +1,47 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using Revizor_Service.Database;
-using Revizor_Service.Database.Models;
-using Revizor_Service.DTO;
+using Revizor_Service.Application.Handler;
+using Revizor_Service.Application.Interface;
+using Revizor_Service.Infrastructure.Database;
+using Revizor_Service.Infrastructure.Database.Repository;
+using Revizor_Service.Infrastructure.ReportXML;
+using Revizor_Service.Infrastructure.Security;
 using Revizor_Service.Services;
 
-namespace Revizor_Service.Extension;
+namespace Revizor_Service.API.Extension;
 
 public static class ServicesBuilder
 {
     public static void RegisterServices (this WebApplicationBuilder builder)
     {
-
+        builder.Services.AddHttpContextAccessor();
         builder.Services.AddOpenApi();
+
         builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(builder.Configuration.GetConnectionString("revizor")));
+        builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+        builder.Services.AddScoped<IReportService, ExcelReportsServices>();
+        builder.Services.AddScoped<FacilityHandler>();
+        builder.Services.AddScoped<PlanAssigmentHandler>();
+        builder.Services.AddScoped<PlanHandler>();
+        builder.Services.AddScoped<RecordHandler>();
+        builder.Services.AddScoped<ReportHandler>();
+        builder.Services.AddScoped<RoleHandler>();
+        builder.Services.AddScoped<SecurityHandler>();
+        builder.Services.AddScoped<UserHandler>();
+        builder.Services.AddScoped<IFacilityRepository, FacilityRepository>();
+        builder.Services.AddScoped<IPlanAssigmentRepoitory, PlanAssignmentsRepository>();
+        builder.Services.AddScoped<IPlanRepoitory, PlanRepository>();
+        builder.Services.AddScoped<IRecordRepoitory, RecordRepository>();
+        builder.Services.AddScoped<IReportRepoitory, ReportRepository>();
+        builder.Services.AddScoped<IRoleRepoitory, RoleRepository>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+        builder.Services.AddScoped<IJwtProvider, JWT>();
+        builder.Services.AddScoped<IRefreshTokenProvider, RefreshToken>();
+
         builder.Services.AddSwaggerGen(opt =>
         {
             opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -48,14 +72,11 @@ public static class ServicesBuilder
                 ClockSkew = TimeSpan.Zero
             };
         });
-        builder.Services.AddAuthorization(opt =>
-        {
-            opt.AddPolicy("admin",p => p.RequireRole("admin"));
-            opt.AddPolicy("revizor", p=> p.RequireRole("revizor"));
-        });
-        builder.Services.AddScoped<IPasswordHasher<CreateUser>, PasswordHasher<CreateUser>>();
-        builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-        builder.Services.AddScoped<ReportsServices>();
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy("admin", p => p.RequireRole("admin"))
+            .AddPolicy("revizor", p => p.RequireRole("revizor"));
+
+
         builder.Services.AddCors(options =>
         {
             options.AddPolicy("AllowFrontend", policy =>
@@ -68,6 +89,5 @@ public static class ServicesBuilder
             });
         });
         builder.Services.AddValidation();
-        builder.Services.AddMemoryCache();
     }
 }

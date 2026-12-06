@@ -1,7 +1,7 @@
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
-using Revizor_Service.Services;
 using System.Text.Json;
+using Revizor_Service.API.Contracts;
 
 namespace Revizor_Service.API.MiddleWare;
 

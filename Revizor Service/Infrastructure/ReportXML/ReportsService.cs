@@ -1,97 +1,19 @@
 using ClosedXML.Excel;
-using Revizor_Service.Application.Command.Report;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Response;
-using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Infrastructure.ReportXML;
-public class ReportsServices(
-    IConfiguration cfg, 
-    IReportRepoitory reportRepoitory,
-    IPlanAssigmentRepoitory assigmentRepoitory,
-    IRecordRepoitory recordRepoitory,
-    IPlanRepoitory planRepoitory
-) : IReportService
+public class ExcelReportsServices(IConfiguration cfg) : IReportService
 {
     private readonly string _folderReports = cfg["folderReports"]!;
 
-    public async Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid planId, CancellationToken ct)
-    {
-        var plan = await reportRepoitory.GetReportsByPlan(planId,ct);
-        if (plan == null) return [];
-
-        var assignments = await assigmentRepoitory.GetAllByPlanAsync(planId,ct);
-
-        var records = await recordRepoitory.GetRecordsByPlan(planId, ct);
-
-        var result = assignments
-            .Where(a => records.Any(r => r.PlanAssigmentId == a.Id))
-            .GroupBy(a => a.PassBy)
-            .Select(g => new DataReportWithRecords
-            {
-                Id = g.Key!.Id,
-                FullName = g.Key.GetFullName(),
-                Resords = g.Select(a =>
-                {
-                    var record = records.FirstOrDefault(r => r.PlanAssigmentId == a.Id);
-                    return new RecordItem
-                    {
-                        FacilityTitle = a.Facility!.Title,
-                        FacilityLocation = a.Facility.Location,
-                        StartAt = record != null 
-                            ? TimeOnly.FromDateTime(record.PlanAssigment.PassAt) 
-                            : TimeOnly.MinValue,
-                        EndAt = record?.EndAt ?? TimeOnly.MinValue,
-                        PassegeWay = record?.PassageWay ?? 0f
-                    };
-                }).ToList()
-            })
-            .ToDictionary(p=> p.FullName, p=> p.Resords);
-        return result;
-    }
-    
-    public TimeSpan GetNightHours(TimeOnly start, TimeOnly end)
-    {
-        var startTs = start.ToTimeSpan();
-        var endTs = end.ToTimeSpan();
-        
-        if (endTs < startTs)
-            endTs = endTs.Add(TimeSpan.FromHours(24));
-        
-        var night1Start = TimeSpan.Zero;
-        var night1End = TimeSpan.FromHours(6);
-        var night2Start = TimeSpan.FromHours(22);
-        var night2End = TimeSpan.FromHours(30);
-        
-        var total = TimeSpan.Zero;
-        
-        var p1Start = startTs > night1Start ? startTs : night1Start;
-        var p1End = endTs < night1End ? endTs : night1End;
-        if (p1End > p1Start)
-            total += p1End - p1Start;
-        
-        var p2Start = startTs > night2Start ? startTs : night2Start;
-        var p2End = endTs < night2End ? endTs : night2End;
-        if (p2End > p2Start)
-            total += p2End - p2Start;
-        
-        return total;
-    }
-
-    public async Task<int> CreateDocumentReportAdmin(Guid planId, UserReport admin, CancellationToken ct)
+    public string CreateDocumentReportAdmin(Dictionary<string, List<RecordItem>> recordsByUser, DateTime reportDate)
     {
         using var workbook = new XLWorkbook();
-        var currentDate = DateTime.Now;
-        
-        var plan = await planRepoitory.GetByIdAsync(planId, ct);
-        if (plan is null) return 0;
-
-        var records = await GetRecordsByPlan(planId, ct);
-        if (records.Count == 0) return 0;
-        foreach (var pair in records)
+        foreach (var pair in recordsByUser)
         {
             var worksheet = workbook.Worksheets.Add($"{pair.Key}");
-            worksheet.Cell("A1").Value = currentDate.ToString("dd.MM.yyyy");
+            worksheet.Cell("A1").Value = reportDate.ToString("dd.MM.yyyy");
 
             worksheet.Range("A2:G2").Merge();
             worksheet.Cell("A2").Value = pair.Key.ToString();
@@ -103,78 +25,49 @@ public class ReportsServices(
 
             for (var i = 0; i < pair.Value.Count; i++)
             {
-                var startAt = pair.Value[i].StartAt;
-                var endAt = pair.Value[i].EndAt;
-
-                var startTs = startAt.ToTimeSpan();
-                var endTs = endAt.ToTimeSpan();
-                if (endTs < startTs) endTs = endTs.Add(TimeSpan.FromHours(24));
-
-                var total = endTs - startTs;
-                var totalFormatted = $"{(int)total.TotalHours}:{total.Minutes:D2}:{total.Seconds:D2}";
                 worksheet.Cell($"A{i + 4}").Value = $"{pair.Value[i].FacilityTitle} {pair.Value[i].FacilityLocation}";
-                worksheet.Cell($"B{i + 4}").Value = $"{startAt.ToString("HH:mm:ss")} - {endAt.ToString("HH:mm:ss")}";
-                worksheet.Cell($"C{i + 4}").Value = totalFormatted;
-                worksheet.Cell($"D{i + 4}").Value = GetNightHours(startAt, endAt);
+                worksheet.Cell($"B{i + 4}").Value = $"{pair.Value[i].StartAt.ToString("HH:mm:ss")} - {pair.Value[i].EndAt.ToString("HH:mm:ss")}";
+                worksheet.Cell($"C{i + 4}").Value = pair.Value[i].TotalFormatted;
+                worksheet.Cell($"D{i + 4}").Value = pair.Value[i].NightHours;
                 worksheet.Cell($"E{i + 4}").Value = pair.Value[i].PassegeWay;
             }
         }
-        await reportRepoitory.AddAsync(new Report
-        (
-            admin.Id, planId, 
-            $"user_{admin.FullNameForFile}",
-            $"{_folderReports}/Admin/"
-        ), ct);
-        await reportRepoitory.SaveChangesAsync(ct);
-        workbook.SaveAs($"{_folderReports}/Admin/{currentDate.Month}_{currentDate.Year}.xlsx");
-        return 1;
+        var folder = Path.Combine(_folderReports, "Admin");
+        Directory.CreateDirectory(folder);
+        var filePath = Path.Combine(folder, $"{reportDate.Month}_{reportDate.Year}.xlsx");
+        workbook.SaveAs(filePath);
+
+        return filePath;
     }   
 
-    public async Task<int> CreateDocumentReportRevizor(Guid planId, UserReport user, CancellationToken ct)
+    public string CreateDocumentReportRevizor(string userNameInitials, List<RecordItem> records, DateTime reportDate)
     {
         using var workbook = new XLWorkbook();
-        var currentDate = DateTime.Now;
-        var worksheet = workbook.AddWorksheet(user.FullName);
-        var userName = user.FullName;
 
-        var key = $"records_by_plan_{planId}";
+        var worksheet = workbook.AddWorksheet(userNameInitials);
 
-        Dictionary<string, List<RecordItem>> allRecords = [];
-        
-        allRecords = await GetRecordsByPlan(planId, ct);
-        
-        if (!allRecords.TryGetValue(userName!, out var recordUser) || recordUser is null) 
-            return 0;
-        
         worksheet.Range("A2:G2").Merge();
-        worksheet.Cell("A2").Value = userName;
+        worksheet.Cell("A2").Value = userNameInitials;
         worksheet.Cell("A3").Value = "Дата";
         worksheet.Cell("B3").Value = "Наименование объекта";
         worksheet.Cell("C3").Value = "Время";
         worksheet.Cell("D3").Value = "Общее";
         worksheet.Cell("E3").Value = "Ночные";
         worksheet.Cell("F3").Value = "Проезд";
-        for (int i = 0; i < recordUser.Count; i++)
+        for (int i = 0; i < records.Count; i++)
         {
-            worksheet.Cell($"A{i + 4}").Value = recordUser[i].CreatedAt.ToString("dd.MM.yyyy HH:mm:ss");
-            worksheet.Cell($"B{i + 4}").Value = $"{recordUser[i].FacilityTitle} {recordUser[i].FacilityLocation}";
-            worksheet.Cell($"C{i + 4}").Value = $"{recordUser[i].StartAt.ToString("HH:mm:ss")} - {recordUser[i].EndAt.ToString("HH:mm:ss")}";
-            worksheet.Cell($"D{i + 4}").Value = (recordUser[i].EndAt.ToTimeSpan() - recordUser[i].StartAt.ToTimeSpan()).ToString(@"hh\:mm\:ss");
-
-            var startAt = recordUser[i].StartAt;
-            var endAt = recordUser[i].EndAt;
-
-            worksheet.Cell($"E{i + 4}").Value = GetNightHours(startAt, endAt);
-            worksheet.Cell($"F{i + 4}").Value = recordUser[i].PassegeWay;
+            worksheet.Cell($"A{i + 4}").Value = records[i].CreatedAt.ToString("dd.MM.yyyy HH:mm:ss");
+            worksheet.Cell($"B{i + 4}").Value = $"{records[i].FacilityTitle} {records[i].FacilityLocation}";
+            worksheet.Cell($"C{i + 4}").Value = records[i].TotalFormatted;
+            worksheet.Cell($"D{i + 4}").Value = (records[i].EndAt.ToTimeSpan() - records[i].StartAt.ToTimeSpan()).ToString(@"hh\:mm\:ss");
+            worksheet.Cell($"E{i + 4}").Value = records[i].NightHours;
+            worksheet.Cell($"F{i + 4}").Value = records[i].PassegeWay;
         }
-        await reportRepoitory.AddAsync(new Report
-        (
-            user.Id, planId, 
-            $"user_{user.FullNameForFile}",
-            $"{_folderReports}/Revizor/"
-        ),ct);
-        await reportRepoitory.SaveChangesAsync(ct);
-        workbook.SaveAs($"{_folderReports}/Revizor/{user.FullName}_{currentDate.Month}_{currentDate.Year}.xlsx");
-        return 1;
+        var folder = Path.Combine(_folderReports, "Revizor");
+        Directory.CreateDirectory(folder);
+        var filePath = Path.Combine(folder, $"{userNameInitials}_{reportDate.Month}_{reportDate.Year}.xlsx");
+        workbook.SaveAs(filePath);
+
+        return filePath;
     }
 }

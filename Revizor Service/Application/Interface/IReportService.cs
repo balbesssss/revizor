@@ -1,9 +1,9 @@
-using Revizor_Service.Application.Command.Report;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.Application.Interface;
 
 public interface IReportService
 {
-    Task<int> CreateDocumentReportRevizor(Guid planId, UserReport user, CancellationToken ct);
-    Task<int> CreateDocumentReportAdmin(Guid planId, UserReport user, CancellationToken ct);
+    string CreateDocumentReportRevizor(string userNameInitials, List<RecordItem> records,DateTime reportDate);
+    string CreateDocumentReportAdmin(Dictionary<string, List<RecordItem>> recordsByUser, DateTime reportDate);
 }

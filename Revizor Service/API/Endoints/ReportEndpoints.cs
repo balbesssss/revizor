@@ -1,8 +1,6 @@
 using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Handler;
 using Revizor_Service.Application.Response;
-using Revizor_Service.Infrastructure.ReportXML;
-using Revizor_Service.Services;
 
 namespace Revizor_Service.API.Endoints;
 
@@ -34,9 +32,9 @@ public static class ReportEndpoints
         })
         .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
 
-        group.MapGet("/{planId}" , async (ReportsServices reportsServices, Guid planId, CancellationToken ct) =>
+        group.MapGet("/{planId}" , async (ReportHandler handler, Guid planId, CancellationToken ct) =>
         { 
-            var result = await reportsServices.GetRecordsByPlan(planId, ct);
+            var result = await handler.GetRecordsByPlan(planId, ct);
             return Results.Ok(ApiResponses<Dictionary<string, List<RecordItem>>>.Ok(result));
         })
         .RequireAuthorization("admin");
@@ -52,7 +50,7 @@ public static class ReportEndpoints
                                         ExceptionCode.NotFound));
 
             return Results.File(
-                path: $"{cfg["folderReports"]}/Admin/{report.Plan!.PeriodStart.Month}_{report.Plan.PeriodStart.Year}.xlsx",
+                path: $"{cfg["folderReports"]}/{report.FilePath}",
                 contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileDownloadName: $"{report.Plan.PeriodStart.Month}_{report.Plan.PeriodStart.Year}.xlsx"
             );

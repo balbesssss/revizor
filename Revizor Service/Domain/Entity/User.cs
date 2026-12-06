@@ -59,6 +59,6 @@ public class User
     } 
 
     public string GetFullName() => $"{SecondName} {FirstName} {LastName}";
-
+    public string GetInitialsFullName() => $"{SecondName} {FirstName[0]}. {LastName[0]}";
     public string GetFullNameForFileName() => $"{SecondName}_{FirstName}_{LastName}";
 }

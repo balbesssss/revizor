@@ -8,20 +8,12 @@ public class Report
     public Guid PlanId { get; private set; }
     public Plan? Plan {get;private set;}
 
-    private string _fileName;
-
-    
-    public string FileName 
-    {
-        get => _fileName;
-        private set => _fileName = value;
-    }
     public string FilePath { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     private Report() {}
-    public Report (Guid userId, Guid planId, string fileName, string filePath)
+    public Report (Guid userId, Guid planId, string filePath)
     {
-        UserId = userId; PlanId = planId; FileName = fileName; FilePath = filePath; CreatedAt = DateTime.UtcNow;
+        UserId = userId; PlanId = planId; FilePath = filePath; CreatedAt = DateTime.UtcNow;
     }
 }
