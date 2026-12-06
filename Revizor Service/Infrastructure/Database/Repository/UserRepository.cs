@@ -15,7 +15,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public Task<User?> GetUserToLogin (LoginCommand dto, CancellationToken ct)
     {
-        return db.Users.FirstOrDefaultAsync(u=> u.FirstName == dto.FirstName && u.SecondName == dto.SecondName && u.LastName == dto.LastName,ct);
+        return db.Users.Include(u=>u.Role).FirstOrDefaultAsync(u=> u.FirstName == dto.FirstName && u.SecondName == dto.SecondName && u.LastName == dto.LastName,ct);
     }
 
     public Task<User?> GetUserByRefreshToken(string hashRefreshToken, CancellationToken ct)

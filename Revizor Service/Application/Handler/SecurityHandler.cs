@@ -14,8 +14,7 @@ public class SecurityHandler(
 {
     public async Task<AuthData> Login (LoginCommand dto, CancellationToken ct)
     {
-        var user = await repoUser.GetUserToLogin(dto,ct);
-        if (user == null) throw new KeyNotFoundException("user not found");
+        var user = await repoUser.GetUserToLogin(dto,ct) ?? throw new KeyNotFoundException("user not found");
 
         if (!hasher.Verify(dto.Password, user.Password)) throw new UnauthorizedAccessException("user not found");
         
