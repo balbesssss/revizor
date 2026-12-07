@@ -17,7 +17,7 @@ public class PlanExportService : IPlanExportService
         {
             "xlsx" => BuildExcel(data),
             "pdf" => BuildPDF(data),
-            // "txt" => BuildTxt(data),
+            "txt" => BuildTxt(data),
             _ => throw new ArgumentException("incorrent format")
         };
     }
@@ -86,11 +86,27 @@ public class PlanExportService : IPlanExportService
         return new ExportedFile(
             stream.ToArray(),
             "application/pdf",
-            $"plan_{DateTime.UtcNow:yyyy_MM_dd}.pdf");
+            $"{fileName}.pdf");
     }
 
-    // private static ExportedFile BuildTxt(DataCurrentPlanOfAssigment data)
-    // {
+    private static ExportedFile BuildTxt(DataCurrentPlanOfAssigment data)
+    {
+        using var stream = new MemoryStream();
 
-    // }
+        using (var writer = new StreamWriter(stream))
+        {
+            writer.Write(data.NamePlan);
+            writer.WriteLine("Title | location | Time | revizor | responsible");
+            for (int i = 0; i < data.Assigments.Count; i++)
+            {
+                writer.Write(data.Assigments[i].FacilityTitle);
+                writer.Write(data.Assigments[i].FacilityLocation);
+                writer.Write(data.Assigments[i].PassAt);
+                writer.Write(string.Join("* ",data.Assigments[i].Revizors.Select(a=> a.FullName)));
+                writer.Write(data.Assigments[i].ResponsiblePerson);
+            }
+        }
+
+        return new(stream.ToArray(),"text/csv",$"{fileName}.txt");
+    }   
 }

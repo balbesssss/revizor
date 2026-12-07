@@ -2,6 +2,7 @@ using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Handler;
 using Revizor_Service.Application.Interface;
+using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.API.Endoints;
@@ -42,7 +43,7 @@ public static class PlanAssigmentEndpoints
                 var file = service.ExportAssigments(data, format);
                 return Results.File(file.Content, file.ContentType, file.FileName);
             }
-            return Results.Ok(data);
+            return Results.Ok(ApiResponses<DataCurrentPlanOfAssigment>.Ok(data));
         });
 
         return app;
