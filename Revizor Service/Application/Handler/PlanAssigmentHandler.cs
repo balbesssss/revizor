@@ -69,7 +69,7 @@ public class PlanAssigmentHandler(
 
         return new() 
         {
-            Data = items, 
+            Items = items, 
             Page = page, 
             PageSize = pageSize,
             TotalCount = totalCount,

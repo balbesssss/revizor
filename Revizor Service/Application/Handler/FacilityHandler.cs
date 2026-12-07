@@ -27,7 +27,7 @@ public class FacilityHandler(IFacilityRepository repo)
 
         return new() 
         {
-            Data = items, 
+            Items = items, 
             Page = page, 
             PageSize = pageSize,
             TotalCount = totalCount,

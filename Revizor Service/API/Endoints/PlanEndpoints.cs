@@ -2,6 +2,7 @@ using Revizor_Service.API.Contracts;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
 using Revizor_Service.Application.Handler;
+using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.API.Endoints;
@@ -17,15 +18,15 @@ public static class PlanEndpoints
         (
             PlanHandler handler,
             CancellationToken ct,
-            int page,
-            int pageSize,
-            string? search,
-            string? sortBy,
-            bool desc
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            string? sortBy = null,
+            bool desc = false
         ) =>
         {
-            var res = await handler.GetAllASync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<Plan>>.Ok(res));
+            var res = await handler.GetAllASync(ct, page, pageSize, search, sortBy, desc);
+            return Results.Ok(ApiResponses<PagedResults<Plan>>.Ok(res));
         })
         .RequireAuthorization("admin");
 

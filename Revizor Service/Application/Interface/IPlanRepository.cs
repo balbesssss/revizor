@@ -9,5 +9,5 @@ public interface IPlanRepoitory
     Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct);
     Task AddAsync(Plan plan, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
-    Task<List<Plan>> GetAllAsync(CancellationToken ct);
+    Task<(List<Plan>, int)> GetAllAsync(int page, int pageSize, string? search, string? sotrBy, bool desc, CancellationToken ct);
 }

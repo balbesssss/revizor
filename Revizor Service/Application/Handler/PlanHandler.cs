@@ -1,6 +1,7 @@
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
 using Revizor_Service.Application.Interface;
+using Revizor_Service.Application.Response;
 using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.Application.Handler;
@@ -44,9 +45,28 @@ public class PlanHandler(
         return repo.GetCurrentPlan(ct);
     }
 
-    public Task<List<Plan>> GetAllASync(CancellationToken ct)
+    public async Task<PagedResults<Plan>>  GetAllASync
+    ( 
+        CancellationToken ct,
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc
+    )
     {
-        return repo.GetAllAsync(ct);
+        var (items, totalCount) =  await repo.GetAllAsync(page,pageSize, search, sortBy, desc, ct);
+
+        return new() 
+        {
+            Items = items, 
+            Page = page, 
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount/(double)pageSize),
+            HasNextPage = page * pageSize < totalCount,
+            HasPreviousPage = page > 1
+        };   
     }
 
     public async Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct)
