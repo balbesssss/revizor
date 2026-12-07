@@ -13,7 +13,16 @@ public static class PlanEndpoints
         var group = app.MapGroup("/plan")
             .WithTags("Plan");
 
-        group.MapGet("/", async (PlanHandler handler, CancellationToken ct) =>
+        group.MapGet("/", async 
+        (
+            PlanHandler handler,
+            CancellationToken ct,
+            int page,
+            int pageSize,
+            string? search,
+            string? sortBy,
+            bool desc
+        ) =>
         {
             var res = await handler.GetAllASync(ct);
             return Results.Ok(ApiResponses<IEnumerable<Plan>>.Ok(res));

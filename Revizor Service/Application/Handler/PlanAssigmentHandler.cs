@@ -57,8 +57,25 @@ public class PlanAssigmentHandler(
         await repoAssigment.SaveChangesAsync(ct);
     }
 
-    public async Task<List<PlanAssigment>> GetAssigmentsByPlanId(Guid planId, CancellationToken ct)
+    public async Task<PagedResults<DataPlanOfAssigment>> GetAssigmentsByPlanId
+    (
+        Guid planId, 
+        CancellationToken ct,
+        int page,
+        int pageSize
+    )
     {
-        return await repoAssigment.GetAllByPlanAsync(planId, ct);
+        var (items, totalCount) = await repoAssigment.GetAllByPlanAsync(planId,ct,page,pageSize);
+
+        return new() 
+        {
+            Data = items, 
+            Page = page, 
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount/(double)pageSize),
+            HasNextPage = page * pageSize < totalCount,
+            HasPreviousPage = page > 1
+        };   
     }
 }

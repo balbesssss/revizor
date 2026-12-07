@@ -3,7 +3,6 @@ using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Handler;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Response;
-using Revizor_Service.Domain.Entity;
 
 namespace Revizor_Service.API.Endoints;
 
@@ -15,10 +14,18 @@ public static class PlanAssigmentEndpoints
             .WithTags("PlanAssigment")
             .RequireAuthorization("admin");
 
-        group.MapGet("/{planId}", async (PlanAssigmentHandler handler, Guid planId, CancellationToken ct) =>
+        group.MapGet("/{planId}", async 
+        (
+            PlanAssigmentHandler handler, 
+            Guid planId, 
+            CancellationToken ct,
+            int page = 1,
+            int pageSize = 10
+        ) =>
         {
-            var result = await handler.GetAssigmentsByPlanId(planId, ct);
-            return Results.Ok(ApiResponses<List<PlanAssigment>>.Ok(result));
+            var result = await handler.GetAssigmentsByPlanId(planId, ct,page,pageSize);
+
+            return Results.Ok(ApiResponses<PagedResults<DataPlanOfAssigment>>.Ok(result));
         });
 
         group.MapPost("/{planId}", async (
@@ -28,7 +35,7 @@ public static class PlanAssigmentEndpoints
             CancellationToken ct) =>
         {
             await handler.AddAsync(planId, dtos, ct);
-            return Results.Created("",ApiResponses.Ok("Plan Assigments created"));
+            return Results.Created("", ApiResponses.Ok("Plan Assigments created"));
         });
 
         group.MapGet("/current", async (

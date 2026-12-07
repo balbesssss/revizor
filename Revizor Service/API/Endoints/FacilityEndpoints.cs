@@ -3,6 +3,7 @@ using Revizor_Service.Application.Handler;
 using Revizor_Service.API.Contracts;
 using Revizor_Service.Domain.Entity;
 using Revizor_Service.Application.Command.Update;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.API.Endoints;
 
@@ -14,10 +15,19 @@ public static class FacilityEndpoints
             .WithTags("Facility")
             .RequireAuthorization("admin");
 
-        group.MapGet("/", async (FacilityHandler handler, CancellationToken ct) =>
+        group.MapGet("/", async 
+        (
+            CancellationToken ct,
+            FacilityHandler handler, 
+            bool desc = false,
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            string? sortBy = null
+        ) =>
         {
-            var res = await handler.GetAllAsync(ct);
-            return Results.Ok(ApiResponses<List<Facility>>.Ok(res));
+            var res = await handler.GetPagedResultsAsync(page,pageSize, search, sortBy, desc,ct);
+            return Results.Ok(ApiResponses<PagedResults<Facility>>.Ok(res));
         });
 
         group.MapPost("/", async (FacilityHandler handler, CreateFacilityCommand dto, CancellationToken ct) =>

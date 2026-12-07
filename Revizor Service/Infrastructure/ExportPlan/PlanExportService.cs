@@ -77,7 +77,7 @@ public class PlanExportService : IPlanExportService
                 table.AddCell(item.FacilityTitle);
                 table.AddCell(item.FacilityLocation);
                 table.AddCell(item.PassAt.ToString("dd:MM:yyyy hh:mm:ss"));
-                table.AddCell(string.Join("|", item.Revizors.Select(r=> r.FullName)));
+                table.AddCell(string.Join("|", item.Revizors.Select(r => r.FullName)));
                 table.AddCell(item.ResponsiblePerson?.FullName ?? "underfiend");
             }
             document.Add(table);
@@ -102,11 +102,11 @@ public class PlanExportService : IPlanExportService
                 writer.Write(data.Assigments[i].FacilityTitle);
                 writer.Write(data.Assigments[i].FacilityLocation);
                 writer.Write(data.Assigments[i].PassAt);
-                writer.Write(string.Join("* ",data.Assigments[i].Revizors.Select(a=> a.FullName)));
+                writer.Write(string.Join("* ", data.Assigments[i].Revizors.Select(a => a.FullName)));
                 writer.Write(data.Assigments[i].ResponsiblePerson);
             }
         }
 
-        return new(stream.ToArray(),"text/csv",$"{fileName}.txt");
-    }   
+        return new(stream.ToArray(), "text/csv", $"{fileName}.txt");
+    }
 }

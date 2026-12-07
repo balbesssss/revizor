@@ -14,7 +14,7 @@ public static class ErrorHandler
 
         if (ex is UnauthorizedAccessException)
             return (401, ex.Message, ExceptionCode.Unauthorized);
-        
+
         if (ex is BadHttpRequestException)
             return (400, "Невалидный формат данных", ExceptionCode.ValidationError);
 

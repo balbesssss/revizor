@@ -7,15 +7,6 @@ namespace Revizor_Service.Infrastructure.Database.Repository;
 
 public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitory
 {
-    public Task<List<PlanAssigment>> GetAllByPlanAsync(Guid planId, CancellationToken ct)
-    {
-        return db.PlanAssigments
-            .Where(p => p.PlanId == planId)
-            .Include(p => p.Facility)
-            .Include(p => p.PassBy)
-            .ToListAsync(ct);
-    }
-
     public async Task AddRangeAsync(List<PlanAssigment> planAssigments, CancellationToken ct)
     {
         await db.AddRangeAsync(planAssigments, ct);
@@ -26,36 +17,49 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<List<DataPlanOfAssigment>> GetByPlanIdAsync(Guid planId, CancellationToken ct)
+    public async Task<(List<DataPlanOfAssigment>,int)> GetAllByPlanAsync
+    (
+        Guid planId, 
+        CancellationToken ct,
+        int page,
+        int pageSize
+    )
     {
-        var assigments = await db.PlanAssigments
+        var query = db.PlanAssigments
                 .AsNoTracking()
                 .Where(p => p.PlanId == planId)
                 .Include(p => p.PassBy)
                 .Include(p => p.ResponsiblePerson)
-                .Include(p => p.Facility)
-                .ToArrayAsync(ct);
+                .Include(p => p.Facility);
+        
 
-        var result = assigments.GroupBy(p => p.Facility)
-            .Select(r => new DataPlanOfAssigment
-            {
-                Facility = $"{r.Key.Title} {r.Key.Location}",
-                PassAt = r.Select(p => p.PassAt).FirstOrDefault(),
-                Revizors = r.Select(rev => new UserShort
+        var quered = query.GroupBy(p => p.Facility)
+                .Select(r => new DataPlanOfAssigment
                 {
-                    Id = rev.PassById,
-                    FullName = rev.PassBy!.GetFullName()
-                }).ToList(),
-                ResponsiblePerson = r
-                    .Where(a => a.ResponsiblePersonId is not null)
-                    .Select(rp => new UserShort
+                    Facility = $"{r.Key.Title} {r.Key.Location}",
+                    PassAt = r.Select(p => p.PassAt).FirstOrDefault(),
+                    Revizors = r.Select(rev => new UserShort
                     {
-                        Id = rp.ResponsiblePersonId!.Value,
-                        FullName = rp.ResponsiblePerson!.GetFullName()
-                    })
-                    .FirstOrDefault()
-            }).ToList();
-        return result;
+                        Id = rev.PassById,
+                        FullName = rev.PassBy!.GetFullName()
+                    }).ToList(),
+                    ResponsiblePerson = r
+                        .Where(a => a.ResponsiblePersonId != null)
+                        .Select(rp => new UserShort
+                        {
+                            Id = rp.ResponsiblePersonId!.Value,
+                            FullName = rp.ResponsiblePerson!.GetFullName()
+                        })
+                        .FirstOrDefault()
+                }); 
+
+        var totalCount = await quered.CountAsync();
+
+        var items = await quered
+            .Skip((page-1)*pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+        return (items, totalCount);
     }
 
     public Task<PlanAssigment?> GetByAssigmentIdAndTargetUserAsync(Guid assigmentId, Guid targetUserId, CancellationToken ct)

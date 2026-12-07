@@ -2,14 +2,39 @@ using Revizor_Service.Domain.Entity;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.Application.Handler;
 
 public class FacilityHandler(IFacilityRepository repo)
 {
-    public async Task<List<Facility>?> GetAllAsync(CancellationToken ct)
+    public Task<List<Facility>> GetAllAsync(CancellationToken ct)
     {
-        return await repo.GetAllAsync(ct);
+        return repo.GetAllAsync(ct);
+    }
+
+    public async Task<PagedResults<Facility>> GetPagedResultsAsync
+    (
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct
+    )
+    {
+        var (items, totalCount) = await repo.GetPagedFacility(ct, page, pageSize, search, sortBy, desc);
+
+        return new() 
+        {
+            Data = items, 
+            Page = page, 
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount/(double)pageSize),
+            HasNextPage = page * pageSize < totalCount,
+            HasPreviousPage = page > 1
+        };   
     }
 
     public async Task CreateAsync(CreateFacilityCommand dto, CancellationToken ct)
