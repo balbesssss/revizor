@@ -18,17 +18,18 @@ public static class ReportEndpoints
         })
         .RequireAuthorization(p => p.RequireRole("admin", "revizor"));
 
-        group.MapGet("/", async (ReportHandler handler, CancellationToken ct) =>
+        group.MapGet("/", async (
+            ReportHandler handler, 
+            CancellationToken ct,
+            int page,
+            int pageSize,
+            string? search,
+            string? sortBy,
+            bool desc
+            ) =>
         {
-            var results = await handler.GetAllAsync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<DataReportToFront>>.Ok(results));
-        })
-        .RequireAuthorization(p => p.RequireRole("admin"));
-
-        group.MapGet("/my", async (ReportHandler handler, CancellationToken ct) =>
-        {
-            var results = await handler.GetMyAsync(ct);
-            return Results.Ok(ApiResponses<IEnumerable<DataReportToFront>>.Ok(results));
+            var results = await handler.GetAllAsync(page,pageSize,search, sortBy, desc,ct);
+            return Results.Ok(ApiResponses<PagedResults<DataReportToFront>>.Ok(results));
         })
         .RequireAuthorization(p => p.RequireRole("admin", "revizor"));
 

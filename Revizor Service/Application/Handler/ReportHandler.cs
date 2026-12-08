@@ -34,11 +34,18 @@ public class ReportHandler(
         return reportRepoitory.GetRecordsByPlan(plaId, ct);
     }
 
-    public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct) =>
-        repo.GetAllAsync(ct);
+    public async Task<PagedResults<DataReportToFront>> GetAllAsync(
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct)
+    {
+        Guid? userId = currentUser.Role == "admin" ? null : currentUser.UserId;
 
-    public Task<List<DataReportToFront>> GetMyAsync(CancellationToken ct) =>
-        repo.GetMyAsync(currentUser.UserId, ct);
+        return await repo.GetAllAsync(userId, page, pageSize, search, sortBy, desc, ct);
+    }
 
     public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct) =>
         repo.GetByIdAsync(id, ct);

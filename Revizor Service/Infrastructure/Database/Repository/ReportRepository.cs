@@ -54,37 +54,63 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
         return result;
     }
 
-    public Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct)
+    public async Task<PagedResults<DataReportToFront>> GetAllAsync
+    (
+        Guid? userId,
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct
+    ) 
     {
-        var results = db.Reports
-                .AsNoTracking()
-                .Select(p => new DataReportToFront
-                {
-                    Id = p.Id,
-                    PlanId = p.Plan!.Id,
-                    Name = p.Plan.Name,
-                    PeriodStart = p.Plan.PeriodStart,
-                    PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
-                }).ToListAsync(ct);
-        return results;
-    }
+    var query = db.Reports.AsNoTracking();
 
-    public Task<List<DataReportToFront>> GetMyAsync(Guid userId, CancellationToken ct)
-    {
-        var results = db.Reports
-        .AsNoTracking()
-        .Where(r => r.UserId == userId)
-        .Select(p => new DataReportToFront
+        if (userId != null)
+            query = query.Where(r => r.UserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            Id = p.Id,
-            PlanId = p.Plan!.Id,
-            Name = p.Plan.Name,
-            PeriodStart = p.Plan.PeriodStart,
-            PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
-        }).ToListAsync(ct);
-        return results;
-    }
+            var s = search.Trim().ToLower();
+            query = query.Where(r => r.Plan!.Name.ToLower().Contains(s));
+        }
 
+        query = sortBy?.ToLower() switch
+        {
+            "name" => desc ? query.OrderByDescending(r => r.Plan!.Name) : query.OrderBy(r => r.Plan!.Name),
+            "periodStart" => desc ? query.OrderByDescending(r => r.Plan!.PeriodStart) : query.OrderBy(r => r.Plan!.PeriodStart),
+            "periodEnd" => desc ? query.OrderByDescending(r => r.Plan!.PeriodEnd) : query.OrderBy(r => r.Plan!.PeriodEnd),
+            "createdAt" => desc ? query.OrderByDescending(r => r.CreatedAt) : query.OrderBy(r => r.CreatedAt),
+            _ => query.OrderByDescending(r => r.CreatedAt)
+        };
+
+        var totalCount = await query.CountAsync(ct);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new DataReportToFront
+            {
+                Id = p.Id,
+                PlanId = p.Plan!.Id,
+                Name = p.Plan.Name,
+                PeriodStart = p.Plan.PeriodStart,
+                PeriodEnd = (DateOnly)p.Plan.PeriodEnd!,
+            })
+            .ToListAsync(ct);
+
+        return new ()
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            HasNextPage = page * pageSize < totalCount,
+            HasPreviousPage = page > 1
+        };
+    }
     public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         return db.Reports.Include(r => r.Plan).FirstOrDefaultAsync(p => p.Id == id, ct);

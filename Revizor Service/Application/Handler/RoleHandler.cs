@@ -24,16 +24,14 @@ public class RoleHandler(IRoleRepoitory repo)
 
     public async Task UpdateAsync(int roleId, string name, CancellationToken ct)
     {
-        var role = await repo.GetByIdAsync(roleId, ct);
-        if (role == null) return;
+        var role = await repo.GetByIdAsync(roleId, ct) ?? throw new KeyNotFoundException("role not found");
         role.Update(name);
         await repo.SaveChangesAsync(ct);
     }
 
     public async Task DeleteAsync(int roleId, CancellationToken ct)
     {
-        var role = await repo.GetByIdAsync(roleId, ct);
-        if (role == null) return;
+        var role = await repo.GetByIdAsync(roleId, ct) ?? throw new KeyNotFoundException("role not found");
         repo.DeleteAsync(role, ct);
         await repo.SaveChangesAsync(ct);
     }

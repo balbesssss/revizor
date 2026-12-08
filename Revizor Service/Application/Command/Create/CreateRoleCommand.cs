@@ -7,4 +7,3 @@ public record CreateRoleCommand
     [StringLength(40, MinimumLength = 5)]
     string Name
 );
-

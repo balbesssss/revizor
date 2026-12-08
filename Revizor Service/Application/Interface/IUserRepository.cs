@@ -12,5 +12,13 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(Guid id, CancellationToken ct);
     Task AddAsync(User user, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
-    Task<List<UserResponse>> GetAllAsync(CancellationToken ct);
+    Task<PagedResults<UserResponse>> GetAllAsync
+    (
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct
+    );
 }

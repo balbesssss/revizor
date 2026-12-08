@@ -20,8 +20,7 @@ public class PlanHandler(
 
     public async Task UpdateAsync(Guid id, PlanUpdate dto, CancellationToken ct)
     {
-        var plan = await repo.GetByIdAsync(id, ct);
-        if (plan == null) return;
+        var plan = await repo.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("plan not found");
         plan.Update(dto.Name, dto.PeriodEnd, dto.PeriodStart);
         await repo.SaveChangesAsync(ct);
     }
@@ -69,16 +68,14 @@ public class PlanHandler(
         };   
     }
 
-    public async Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct)
+    public Task<Plan?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        var plan = await repo.GetByIdAsync(id, ct);
-        return plan;
+        return repo.GetByIdAsync(id, ct);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var plan = await repo.GetByIdAsync(id, ct);
-        if (plan == null) return;
+        var plan = await repo.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("plan not found");
         repo.DeleteAsync(plan);
         await repo.SaveChangesAsync(ct);
     }

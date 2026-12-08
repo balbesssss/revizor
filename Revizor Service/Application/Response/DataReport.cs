@@ -6,4 +6,3 @@ public class DataReportWithRecords
     public required string FullName { get; set; }
     public required List<RecordItem> Resords { get; set; }
 }
-

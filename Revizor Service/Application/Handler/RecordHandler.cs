@@ -22,8 +22,9 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
             targetUserId = service.UserId;
         }
 
-        var assigment = await repoAssigment.GetByAssigmentIdAndTargetUserAsync(dto.PlanAssigmentId, targetUserId, ct);
-        if (assigment == null) throw new KeyNotFoundException("assigment is empty");
+        var assigment = await repoAssigment
+            .GetByAssigmentIdAndTargetUserAsync(dto.PlanAssigmentId, targetUserId, ct) ?? 
+            throw new KeyNotFoundException("assigment is empty");
 
         var existRecord = await repoRecord.ExistRecordByAssigmentId(assigment.Id, ct);
         if (existRecord) throw new KeyNotFoundException("record is already exists");
@@ -35,8 +36,7 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
     }
     public async Task UpdateAsync(Guid id, RecordUpdate dto, CancellationToken ct)
     {
-        var record = await repoRecord.GetByIdAsync(id, ct);
-        if (record == null) return;
+        var record = await repoRecord.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("record not found");
         record.Update(dto.PlanAssigmentId, dto.EndAt, dto.PassageWay);
         await repoRecord.SaveChangesAsync(ct);
     }

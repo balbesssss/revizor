@@ -17,8 +17,6 @@ public class RefreshToken : IRefreshTokenProvider
             .Replace("=", "");
     }
 
-    public string HashRefreshToken(string refreshToken)
-    {
-        return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
-    }
+    public string HashRefreshToken(string refreshToken) => 
+        Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
 }

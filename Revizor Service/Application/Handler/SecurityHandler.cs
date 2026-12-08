@@ -28,18 +28,16 @@ public class SecurityHandler(
         return new AuthData(jwt.GenToken(user), newRefresh, (DateTime)user.RefreshExpireTime!);
     }
 
-    public async Task<AuthData?> Refresh(string refreshToken, CancellationToken ct)
+    public async Task<AuthData> Refresh(string refreshToken, CancellationToken ct)
     {
         var refreshHash = refreshTokenProvider.HashRefreshToken(refreshToken);
 
-        var user = await repoUser.GetUserByRefreshToken(refreshHash, ct);
-        if (user == null) return null;
+        var user = await repoUser.GetUserByRefreshToken(refreshHash, ct) ?? throw new KeyNotFoundException("user not found");
 
         if (user.RefreshExpireTime is null || user.RefreshExpireTime < DateTime.UtcNow)
         {
             user.RevokeRefresh();
             await repoUser.SaveChangesAsync(ct);
-            return null;
         }
 
         var newRefresh = refreshTokenProvider.GenerateRefreshToken();
@@ -61,8 +59,7 @@ public class SecurityHandler(
     {
         var userId = currentUserService.UserId;
 
-        var user = await repoUser.GetByIdAsync(userId, ct);
-        if (user == null) return;
+        var user = await repoUser.GetByIdAsync(userId, ct) ?? throw new KeyNotFoundException("user not found");
 
         user.SetPassword(hasher.Hash(password));
         await repoUser.SaveChangesAsync(ct);

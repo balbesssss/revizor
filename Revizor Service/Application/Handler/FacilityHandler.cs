@@ -9,10 +9,8 @@ namespace Revizor_Service.Application.Handler;
 public class FacilityHandler(IFacilityRepository repo)
 {
     public Task<List<Facility>> GetAllAsync(CancellationToken ct)
-    {
-        return repo.GetAllAsync(ct);
-    }
-
+        => repo.GetAllAsync(ct);
+    
     public async Task<PagedResults<Facility>> GetPagedResultsAsync
     (
         int page,
@@ -46,21 +44,18 @@ public class FacilityHandler(IFacilityRepository repo)
 
     public async Task UpdateAsync(Guid id, FacilityUpdate dto, CancellationToken ct)
     {
-        var facility = await repo.GetByIdAsync(id, ct);
-        if (facility == null) return;
+        var facility = await repo.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("facility not found");
         facility.Update(dto.Title, dto.Location);
         await repo.SaveChangesAsync(ct);
     }
 
     public Task<Facility?> GetByIdAsync(Guid id, CancellationToken ct)
-    {
-        return repo.GetByIdAsync(id, ct);
-    }
+        => repo.GetByIdAsync(id, ct);
+    
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var facility = await repo.GetByIdAsync(id, ct);
-        if (facility == null) return;
+        var facility = await repo.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("facility not found");
         repo.DeleteAsync(facility);
         await repo.SaveChangesAsync(ct);
     }

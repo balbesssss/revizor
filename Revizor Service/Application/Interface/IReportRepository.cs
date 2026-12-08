@@ -8,7 +8,15 @@ public interface IReportRepoitory
     Task<Dictionary<string, List<RecordItem>>> GetRecordsByPlan(Guid planId, CancellationToken ct);
     Task<Report?> GetByIdAsync(Guid id, CancellationToken ct);
     Task AddAsync(Report report, CancellationToken ct);
-    Task<List<DataReportToFront>> GetAllAsync(CancellationToken ct);
-    Task<List<DataReportToFront>> GetMyAsync(Guid userId, CancellationToken ct);
+    Task<PagedResults<DataReportToFront>> GetAllAsync
+    (
+        Guid? userId,
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct
+    );
     Task SaveChangesAsync(CancellationToken ct);
 }

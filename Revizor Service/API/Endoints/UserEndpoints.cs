@@ -14,12 +14,18 @@ public static class UserEndpoints
             .WithTags("User")
             .RequireAuthorization("admin");
 
-        group.MapGet("/", async (UserHandler handler, CancellationToken ct) =>
+        group.MapGet("/", async (
+            UserHandler handler, 
+            CancellationToken ct,
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            string? sortBy = null,
+            bool desc = false) =>
         {
-            var users = await handler.GetAllAsync(ct);
-            return Results.Ok(ApiResponses<List<UserResponse>>.Ok(users));
+            var result = await handler.GetAllAsync(page, pageSize, search, sortBy, desc, ct);
+            return Results.Ok(ApiResponses<PagedResults<UserResponse>>.Ok(result));
         });
-
         group.MapPost("/", async (UserHandler handler, CreateUserCommand dto, CancellationToken ct) =>
         {
             var userId = await handler.CreateAsync(dto, ct);
@@ -29,6 +35,12 @@ public static class UserEndpoints
         group.MapPost("/{userId}/archive", async (UserHandler handler, Guid userId, CancellationToken ct) =>
         {
             await handler.ArchiveUser(userId, ct);
+            return Results.NoContent();
+        });
+
+        group.MapPost("/{userId}/unarchive", async (UserHandler handler, Guid userId, CancellationToken ct) =>
+        {
+            await handler.UnarchiveUser(userId, ct);
             return Results.NoContent();
         });
 

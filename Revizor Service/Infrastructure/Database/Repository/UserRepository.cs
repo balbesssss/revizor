@@ -28,19 +28,54 @@ public class UserRepository(AppDbContext db) : IUserRepository
         db.Remove(user);
     }
 
-    public Task<List<UserResponse>> GetAllAsync(CancellationToken ct)
+    public async Task<PagedResults<UserResponse>> GetAllAsync(
+        int page,
+        int pageSize, 
+        string? search, 
+        string? sortBy, 
+        bool desc, 
+        CancellationToken ct)
     {
-        var users = db.Users
-            .Include(u => u.Role)
-            .AsNoTracking()
+        IQueryable<User> query = db.Users.AsNoTracking().Include(u => u.Role);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim().ToLower();
+            query = query.Where(u => (u.SecondName + " " + u.FirstName + " " + u.LastName).ToLower().Contains(s));
+        }
+
+        query = sortBy?.ToLower() switch
+        {
+            "name" => desc ? query.OrderByDescending(u => u.SecondName) : query.OrderBy(u => u.SecondName),
+            "role" => desc ? query.OrderByDescending(u => u.Role!.Name) : query.OrderBy(u => u.Role!.Name),
+            "createdat" => desc ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt),
+            _ => query.OrderBy(u => u.CreatedAt)
+        };
+
+        var totalCount = await query.CountAsync(ct);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(u => new UserResponse
             {
                 Id = u.Id,
                 FullName = u.GetFullName(),
                 Role = u.Role!.Name,
                 CreatedAt = u.CreatedAt
-            }).ToListAsync(ct);
-        return users;
+            })
+            .ToListAsync(ct);
+
+        return new()
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            HasNextPage = page * pageSize < totalCount,
+            HasPreviousPage = page > 1
+        };
     }
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct)

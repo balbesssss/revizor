@@ -37,53 +37,55 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
 
     public async Task UpdateAsync(Guid id, UserUpdate dto, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("user not found");
         user.Update(dto.FirstName, dto.SecondName, dto.LastName, dto.RoleId);
         await repo.SaveChangesAsync(ct);
     }
 
-    public async Task<List<UserResponse>> GetAllAsync(CancellationToken ct)
+    public Task<PagedResults<UserResponse>> GetAllAsync
+    (
+        int page,
+        int pageSize,
+        string? search,
+        string? sortBy,
+        bool desc,
+        CancellationToken ct
+    )
     {
-        return await repo.GetAllAsync(ct);
+        return repo.GetAllAsync(page, pageSize, search, sortBy, desc, ct);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("user not found");
         repo.DeleteAsync(user);
         await repo.SaveChangesAsync(ct);
     }
 
     public async Task ArchiveUser(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("user not found");
         user.Archive();
         await repo.SaveChangesAsync(ct);
     }
 
     public async Task UnarchiveUser(Guid id, CancellationToken ct)
     {
-        var user = await GetByIdAsync(id, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("user not found");
         user.Unarchive();
         await repo.SaveChangesAsync(ct);
     }
 
     public async Task UpdateRefreshData(Guid userId, string refreshData, DateTime refreshExpires, CancellationToken ct)
     {
-        var user = await GetByIdAsync(userId, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(userId, ct) ?? throw new KeyNotFoundException("user not found");
         user.UpdateRefreshData(refreshData, refreshExpires);
         await repo.SaveChangesAsync(ct);
     }
 
     public async Task RevokeRefresh(Guid userId, CancellationToken ct)
     {
-        var user = await GetByIdAsync(userId, ct);
-        if (user == null) return;
+        var user = await GetByIdAsync(userId, ct) ?? throw new KeyNotFoundException("user not found");
         user.RevokeRefresh();
         await repo.SaveChangesAsync(ct);
     }
