@@ -1,0 +1,16 @@
+2026-12-09 19:12:53.331 +03:00 [WRN] [ThreadId:2] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-09 19:12:53.442 +03:00 [INF] [ThreadId:2] NBomber 6.7.1 started a new session: 2026-12-09_16-12-53_da0a2b64
+2026-12-09 19:12:53.443 +03:00 [INF] [ThreadId:2] NBomber started as single node
+2026-12-09 19:12:53.446 +03:00 [INF] [ThreadId:2] License validation....
+2026-12-09 19:12:53.446 +03:00 [WRN] [ThreadId:2] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-09 19:12:53.525 +03:00 [INF] [ThreadId:2] Reports folder: C:\Users\lovelynanami\revizor\Revizor.LoadTests\bin\Debug\net10.0\reports\2026-12-09_16-12-53_da0a2b64
+2026-12-09 19:12:53.526 +03:00 [INF] [ThreadId:2] Plugins: no plugins were loaded
+2026-12-09 19:12:53.526 +03:00 [INF] [ThreadId:2] Reporting sinks: no reporting sinks were loaded
+2026-12-09 19:12:53.527 +03:00 [INF] [ThreadId:2] Starting init...
+2026-12-09 19:12:53.535 +03:00 [INF] [ThreadId:2] Target scenarios: Revizor_Service_Load
+2026-12-09 19:12:53.539 +03:00 [INF] [ThreadId:2] Start init scenario: Revizor_Service_Load
+2026-12-09 19:13:01.134 +03:00 [INF] [ThreadId:9] Stopping scenarios...
+2026-12-09 19:13:01.155 +03:00 [ERR] [ThreadId:9] Init scenario error: 'System.Exception: Login failed: InternalServerError
+   at Program.<>c__DisplayClass0_0.<<<Main>$>b__0>d.MoveNext() in C:\Users\lovelynanami\revizor\Revizor.LoadTests\Program.cs:line 34
+--- End of stack trace from previous location ---
+   at NBomber.DomainServices.TestHost.TestHostScenario.initEnabledScenarios@20.MoveNext()'
