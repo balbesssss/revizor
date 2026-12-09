@@ -8,7 +8,7 @@ function MainContent() {
   const token = localStorage.getItem('token');
 
   useEffect(() => {
-    apiFetch('http://localhost:5196/plan/current', {
+    apiFetch('http://localhost:5196/plan-assigment/current', {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${token}` }
     })

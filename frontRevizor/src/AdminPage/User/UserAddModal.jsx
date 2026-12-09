@@ -71,7 +71,7 @@ function UserAddModal({ user, roles = [], onSave, onClose }) {
                         />
                     </label>
                     <label>
-                        Отчество:
+                        Фамилия:
                         <input
                             type="text"
                             value={secondName}
@@ -79,7 +79,7 @@ function UserAddModal({ user, roles = [], onSave, onClose }) {
                         />
                     </label>
                     <label>
-                        Фамилия:
+                        Отчество:
                         <input
                             type="text"
                             value={lastName}

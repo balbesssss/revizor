@@ -13,46 +13,88 @@
   padding: 24px;
   border-radius: 12px;
   box-shadow: var(--shadow);
-  min-width: 320px;
+  min-width: 360px; /* Чуть шире, чтобы селекты влезали */
   border: 1px solid var(--border);
 }
 
 .modal h3 {
   margin-top: 0;
+  margin-bottom: 20px;
   color: var(--text-h);
   font-family: var(--heading);
+  font-size: 20px;
 }
 
-.modal input {
+/* Стили для подписей (label) */
+.modal label {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Стили для input и select (одинаковые) */
+.modal input,
+.modal select {
   width: 100%;
   padding: 10px;
-  margin: 10px 0 20px;
+  margin-top: 6px; /* Отступ от подписи до поля */
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--code-bg);
   color: var(--text-h);
   font-family: var(--sans);
+  font-size: 14px;
   box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+/* Фокус на поле */
+.modal input:focus,
+.modal select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Стили для мелкого текста (подсказок) */
+.modal small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text); /* Обычно серый цвет для подсказок */
+  font-size: 12px;
 }
 
 .buttons {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  margin-top: 24px;
 }
 
 .buttons button {
-  padding: 8px 16px;
+  padding: 10px 20px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
   cursor: pointer;
   color: var(--text-h);
   font-family: var(--sans);
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.buttons button:hover {
+  background: var(--code-bg);
 }
 
 .buttons button[type="submit"] {
   background: var(--accent);
   color: #fff;
   border: none;
+}
+
+.buttons button[type="submit"]:hover {
+  opacity: 0.9;
 }

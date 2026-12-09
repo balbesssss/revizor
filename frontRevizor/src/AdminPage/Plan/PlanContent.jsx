@@ -4,6 +4,8 @@ import { apiFetch } from "../../api";
 import PlanEditModal from "./PlanEditModal";
 import PlanAddModal from "./PlanAddModal";
 import AssignmentAddModal from "./AssigmentAddModal";
+import { useDebounce } from '../../hooks/useDebounce';
+import Pagination from '../../components/Pagination';
 
 function PlanContent() {
     const [plan, setPlan] = useState([]);
@@ -14,57 +16,81 @@ function PlanContent() {
     const [isAddPlanOpen, setIsAddPlanOpen] = useState(false);
     const [isAddAssignmentOpen, setIsAddAssignmentOpen] = useState(false);
 
+    const [page, setPage] = useState(1);
+    const [pageSize] = useState(10);
+    const [search, setSearch] = useState('');
+    const [sortBy, setSortBy] = useState('createdat');
+    const [desc, setDesc] = useState(true);
+    const [pagination, setPagination] = useState({ totalPages: 0, hasNextPage: false, hasPreviousPage: false });
+
+    const debouncedSearch = useDebounce(search, 500);
+    const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
+
     useEffect(() => {
         if (!selectedPlan) return;
-        apiFetch(`http://localhost:5196/plan-assigment/${selectedPlan.id}`, {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        })
+        apiFetch(`http://localhost:5196/plan-assigment/${selectedPlan.id}`, { headers: authHeaders() })
             .then(res => res.json())
-            .then(data => setDataSelectedPlan(data.data || []));
+            .then(data => setDataSelectedPlan(data.data.items || []));
     }, [selectedPlan]);
 
-    useEffect(() => {
-        apiFetch("http://localhost:5196/plan", {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        })
+    const loadPlans = () => {
+        const params = new URLSearchParams({
+            page: String(page),
+            pageSize: String(pageSize),
+            ...(debouncedSearch && { search: debouncedSearch }),
+            sortBy,
+            desc: String(desc)
+        });
+        apiFetch(`http://localhost:5196/plan?${params}`, { headers: authHeaders() })
             .then(res => res.json())
-            .then(data => setPlan(data.data || []));
-    }, []);
-
-    const handlePlanSaved = (updatedPlan) => {
-        setPlan(prev => prev.map(p => p.id === updatedPlan.id ? updatedPlan : p));
-        setSelectedPlan(updatedPlan);
-        setIsEditOpen(false);
+            .then(data => {
+                setPlan(data.data.items || []);
+                setPagination({
+                    totalPages: data.data.totalPages,
+                    hasNextPage: data.data.hasNextPage,
+                    hasPreviousPage: data.data.hasPreviousPage
+                });
+            });
     };
 
-    const handlePlanAdded = (updatedList) => {
-        setPlan(updatedList);
+    useEffect(() => {
+        if (!isSelect) loadPlans(); 
+    }, [page, debouncedSearch, sortBy, desc, isSelect]);
+
+    const handleSort = (field) => {
+        if (sortBy === field) setDesc(!desc);
+        else { setSortBy(field); setDesc(false); }
+        setPage(1);
+    };
+
+    const handlePlanSaved = (updatedPlan) => {
+        setSelectedPlan(updatedPlan);
+        setIsEditOpen(false);
+        loadPlans();
+    };
+
+    const handlePlanAdded = () => {
         setIsAddPlanOpen(false);
+        loadPlans();
     };
 
     const handleAssignmentAdded = async () => {
         setIsAddAssignmentOpen(false);
         if (!selectedPlan) return;
-        const res = await apiFetch(`http://localhost:5196/plan-assigment/${selectedPlan.id}`, {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        });
+        const res = await apiFetch(`http://localhost:5196/plan-assigment/${selectedPlan.id}`, { headers: authHeaders() });
         const data = await res.json();
-        setDataSelectedPlan(data.data || []);
+        setDataSelectedPlan(data.data.items || []);
     };
 
     const handleArchive = async () => {
         if (!confirm(`Архивировать план «${selectedPlan.name}»?`)) return;
         const res = await apiFetch('http://localhost:5196/plan/archived', {
             method: 'POST',
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            headers: authHeaders()
         });
         if (res.ok) {
-            const listRes = await apiFetch('http://localhost:5196/plan', {
-                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-            });
-            const listData = await listRes.json();
-            setPlan(listData.data || []);
             setSelectedPlan(prev => prev ? { ...prev, isArchived: true } : null);
+            loadPlans();
         } else {
             alert('Ошибка архивирования');
         }
@@ -79,9 +105,7 @@ function PlanContent() {
                     <div>
                         <button onClick={() => setIsEditOpen(true)}>Изменить план</button>
                         <button onClick={() => setIsAddAssignmentOpen(true)}>+ Добавить назначение</button>
-                        {!selectedPlan.isArchived && (
-                            <button onClick={handleArchive}>Архивировать</button>
-                        )}
+                        {!selectedPlan.isArchived && <button onClick={handleArchive}>Архивировать</button>}
                     </div>
                 </div>
 
@@ -90,25 +114,14 @@ function PlanContent() {
                 ) : (
                     <table className={styles.table}>
                         <thead>
-                            <tr>
-                                <th>Объект</th>
-                                <th>Начало обхода</th>
-                                <th>Ревизоры</th>
-                                <th>Ответственный</th>
-                            </tr>
+                            <tr><th>Объект</th><th>Начало обхода</th><th>Ревизоры</th><th>Ответственный</th></tr>
                         </thead>
                         <tbody>
                             {dataSelectedPlan.map(dp => (
                                 <tr key={dp.facilityId || dp.id}>
                                     <td>{dp.facility}</td>
                                     <td>{new Date(dp.passAt).toLocaleString('ru-RU')}</td>
-                                    <td>
-                                        <ul>
-                                            {dp.revizors?.map(rev => (
-                                                <li key={rev.id}>{rev.fullName}</li>
-                                            ))}
-                                        </ul>
-                                    </td>
+                                    <td><ul>{dp.revizors?.map(rev => <li key={rev.id}>{rev.fullName}</li>)}</ul></td>
                                     <td>{dp.responsiblePerson?.fullName || 'Не назначен'}</td>
                                 </tr>
                             ))}
@@ -116,12 +129,8 @@ function PlanContent() {
                     </table>
                 )}
 
-                {isEditOpen && (
-                    <PlanEditModal plan={selectedPlan} onSave={handlePlanSaved} onClose={() => setIsEditOpen(false)} />
-                )}
-                {isAddAssignmentOpen && (
-                    <AssignmentAddModal planId={selectedPlan.id} onSave={handleAssignmentAdded} onClose={() => setIsAddAssignmentOpen(false)} />
-                )}
+                {isEditOpen && <PlanEditModal plan={selectedPlan} onSave={handlePlanSaved} onClose={() => setIsEditOpen(false)} />}
+                {isAddAssignmentOpen && <AssignmentAddModal planId={selectedPlan.id} onSave={handleAssignmentAdded} onClose={() => setIsAddAssignmentOpen(false)} />}
             </div>
         );
     }
@@ -130,15 +139,27 @@ function PlanContent() {
         <div>
             <div className={styles.header}>
                 <h2>Планы</h2>
+                <input 
+                    type="text" 
+                    placeholder="Поиск по названию..." 
+                    value={search} 
+                    onChange={(e) => { setSearch(e.target.value); setPage(1); }} 
+                />
                 <button onClick={() => setIsAddPlanOpen(true)}>+ Добавить</button>
             </div>
 
             <table className={styles.table}>
                 <thead>
                     <tr>
-                        <th>Название</th>
-                        <th>Дата создания</th>
-                        <th>Начало</th>
+                        <th onClick={() => handleSort('name')} style={{cursor:'pointer'}}>
+                            Название {sortBy === 'name' && (desc ? '▼' : '▲')}
+                        </th>
+                        <th onClick={() => handleSort('createdat')} style={{cursor:'pointer'}}>
+                            Дата создания {sortBy === 'createdat' && (desc ? '▼' : '▲')}
+                        </th>
+                        <th onClick={() => handleSort('periodstart')} style={{cursor:'pointer'}}>
+                            Начало {sortBy === 'periodstart' && (desc ? '▼' : '▲')}
+                        </th>
                         <th>Конец</th>
                         <th>Архивный</th>
                     </tr>
@@ -156,9 +177,15 @@ function PlanContent() {
                 </tbody>
             </table>
 
-            {isAddPlanOpen && (
-                <PlanAddModal onSave={handlePlanAdded} onClose={() => setIsAddPlanOpen(false)} />
-            )}
+            <Pagination 
+                page={page} 
+                totalPages={pagination.totalPages} 
+                hasNextPage={pagination.hasNextPage} 
+                hasPreviousPage={pagination.hasPreviousPage} 
+                onPageChange={setPage} 
+            />
+
+            {isAddPlanOpen && <PlanAddModal onSave={handlePlanAdded} onClose={() => setIsAddPlanOpen(false)} />}
         </div>
     );
 }
