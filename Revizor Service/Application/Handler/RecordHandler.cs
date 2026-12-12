@@ -2,6 +2,7 @@ using Revizor_Service.Domain.Entity;
 using Revizor_Service.Application.Interface;
 using Revizor_Service.Application.Command.Create;
 using Revizor_Service.Application.Command.Update;
+using Revizor_Service.Application.Response;
 
 namespace Revizor_Service.Application.Handler;
 
@@ -31,7 +32,10 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
 
         var record = new Record(assigment.Id, dto.EndAt, dto.PassageWay);
         await repoRecord.AddAsync(record, ct);
-        await repoRecord.SaveChangesAsync(ct);
+
+        assigment.IsDone = true;
+        await repoAssigment.SaveChangesAsync(ct);
+        
         return record.Id;
     }
     public async Task UpdateAsync(Guid id, RecordUpdate dto, CancellationToken ct)
@@ -39,5 +43,10 @@ public class RecordHandler(IRecordRepoitory repoRecord, IPlanAssigmentRepoitory 
         var record = await repoRecord.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("record not found");
         record.Update(dto.PlanAssigmentId, dto.EndAt, dto.PassageWay);
         await repoRecord.SaveChangesAsync(ct);
+    }
+    public async Task<RecordResponse?> GetByIdASync(Guid id, CancellationToken ct)
+    {
+        var assigmentId = await repoAssigment.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException("assigment not found");
+        return await repoRecord.GetRecordByAssigment(assigmentId ,ct);
     }
 }

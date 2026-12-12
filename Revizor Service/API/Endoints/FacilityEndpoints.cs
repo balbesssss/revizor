@@ -51,7 +51,7 @@ public static class FacilityEndpoints
 
         group.MapPatch("/{facilityId}", async (FacilityHandler handler, Guid facilityId, FacilityUpdate dto, CancellationToken ct) =>
         {
-            var facility = handler.UpdateAsync(facilityId, dto, ct);
+            await handler.UpdateAsync(facilityId, dto, ct);
             return Results.NoContent();
         });
 

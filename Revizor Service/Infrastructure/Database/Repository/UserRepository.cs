@@ -15,7 +15,12 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public Task<User?> GetUserToLogin(LoginCommand dto, CancellationToken ct)
     {
-        return db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.FirstName == dto.FirstName && u.SecondName == dto.SecondName && u.LastName == dto.LastName, ct);
+        return db.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => 
+                u.FirstName == dto.FirstName.Trim() &&
+                u.SecondName == dto.SecondName.Trim() && 
+                u.LastName == dto.LastName.Trim(), ct);
     }
 
     public Task<User?> GetUserByRefreshToken(string hashRefreshToken, CancellationToken ct)
@@ -48,7 +53,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
         {
             "name" => desc ? query.OrderByDescending(u => u.SecondName) : query.OrderBy(u => u.SecondName),
             "role" => desc ? query.OrderByDescending(u => u.Role!.Name) : query.OrderBy(u => u.Role!.Name),
-            "createdat" => desc ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt),
+            "createdAt" => desc ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt),
             _ => query.OrderBy(u => u.CreatedAt)
         };
 

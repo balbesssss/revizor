@@ -11,8 +11,7 @@ public static class PlanAssigmentEndpoints
     public static IEndpointRouteBuilder PlanAssigmentBuilderEndpoint(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/plan-assigment")
-            .WithTags("PlanAssigment")
-            .RequireAuthorization("admin");
+            .WithTags("PlanAssigment");
 
         group.MapGet("/{planId}", async 
         (
@@ -26,7 +25,8 @@ public static class PlanAssigmentEndpoints
             var result = await handler.GetAssigmentsByPlanId(planId, ct,page,pageSize);
 
             return Results.Ok(ApiResponses<PagedResults<DataPlanOfAssigment>>.Ok(result));
-        });
+        })
+        .RequireAuthorization("admin");
 
         group.MapPost("/{planId}", async (
             PlanAssigmentHandler handler,
@@ -36,7 +36,8 @@ public static class PlanAssigmentEndpoints
         {
             await handler.AddAsync(planId, dtos, ct);
             return Results.Created("", ApiResponses.Ok("Plan Assigments created"));
-        });
+        })
+        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
 
         group.MapGet("/current", async (
             PlanAssigmentHandler handler,
@@ -51,7 +52,8 @@ public static class PlanAssigmentEndpoints
                 return Results.File(file.Content, file.ContentType, file.FileName);
             }
             return Results.Ok(ApiResponses<DataCurrentPlanOfAssigment>.Ok(data));
-        });
+        })
+        .RequireAuthorization(p=> p.RequireRole("admin", "revizor"));
 
         return app;
     }

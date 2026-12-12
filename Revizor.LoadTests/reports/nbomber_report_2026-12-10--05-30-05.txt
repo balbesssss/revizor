@@ -1,0 +1,6 @@
+test info
+test suite: nbomber_default_test_suite_name
+test name: revizor_mixed_load
+session id: 2026-12-10_05-30-01_cc2a0bff
+
+

@@ -1,0 +1,17 @@
+2026-12-10 08:28:09.009 +03:00 [WRN] [ThreadId:1] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-10 08:28:09.070 +03:00 [INF] [ThreadId:1] NBomber 6.7.1 started a new session: 2026-12-10_05-28-09_f9afbf84
+2026-12-10 08:28:09.071 +03:00 [INF] [ThreadId:1] NBomber started as single node
+2026-12-10 08:28:09.074 +03:00 [INF] [ThreadId:1] License validation....
+2026-12-10 08:28:09.075 +03:00 [WRN] [ThreadId:1] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-10 08:28:09.097 +03:00 [INF] [ThreadId:1] Reports folder: /home/slizkiy/Рабочий стол/revizor/Revizor.LoadTests/bin/Debug/net10.0/reports
+2026-12-10 08:28:09.098 +03:00 [INF] [ThreadId:1] Plugins: no plugins were loaded
+2026-12-10 08:28:09.098 +03:00 [INF] [ThreadId:1] Reporting sinks: no reporting sinks were loaded
+2026-12-10 08:28:09.098 +03:00 [INF] [ThreadId:1] Starting init...
+2026-12-10 08:28:09.110 +03:00 [INF] [ThreadId:1] Target scenarios: Admin_Scenario, Revizor_Scenario
+2026-12-10 08:28:09.113 +03:00 [INF] [ThreadId:1] Start init scenario: Admin_Scenario
+2026-12-10 08:28:09.738 +03:00 [INF] [ThreadId:8] Stopping scenarios...
+2026-12-10 08:28:09.783 +03:00 [ERR] [ThreadId:8] Init scenario error: 'System.Exception: Login admin failed: Unauthorized. Body: {"success":false,"message":"user not found","code":"Unauthorized"}
+   at Program.<<Main>$>g__LoginAsync|0_0(HttpClient client, String first, String second, String last, String password) in /home/slizkiy/Рабочий стол/revizor/Revizor.LoadTests/Program.cs:line 33
+   at Program.<>c__DisplayClass0_0.<<<Main>$>b__2>d.MoveNext() in /home/slizkiy/Рабочий стол/revizor/Revizor.LoadTests/Program.cs:line 74
+--- End of stack trace from previous location ---
+   at NBomber.DomainServices.TestHost.TestHostScenario.initEnabledScenarios@20.MoveNext()'

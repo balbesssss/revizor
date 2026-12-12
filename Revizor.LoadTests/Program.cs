@@ -1,91 +1,180 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Globalization;
 using System.Text.Json;
-using NBomber.Contracts;  
+using NBomber.Contracts;
+using NBomber.Contracts.Stats;
 using NBomber.CSharp;
 using NBomber.Http.CSharp;
 
+// ── Настройки ────────────────────────────────────────────────
 const string BaseUrl = "http://localhost:5196";
-const string FirstName = "admin";
-const string SecondName = "admin";
-const string LastName = "admin";
-string Password = "admin123";
 
-using var httpClient = Http.CreateDefaultClient();
-httpClient.BaseAddress = new Uri(BaseUrl);
+// admin
+const string AdminFirst = "admin";
+const string AdminSecond = "admin";
+const string AdminLast = "admin";
+const string AdminPassword = "admin123";
 
-var init = async (IScenarioInitContext context) =>
+// revizor4 (указан в назначении, поэтому его userId валиден для POST /record)
+const string RevFirst = "revizor4";
+const string RevSecond = "revizor4";
+const string RevLast = "revizor4";
+const string RevPassword = "revizorr"; // замените на реальный пароль
+
+// ── Общие помощники ─────────────────────────────────────────
+static async Task<string> LoginAsync(HttpClient client, string first, string second, string last, string password)
 {
-    var loginRequest = Http.CreateRequest("POST", "/service/login")
-        .WithJsonBody(new
-        {
-            firstName = FirstName,
-            secondName = SecondName,
-            lastName = LastName, password=Password
-        });
+    var req = Http.CreateRequest("POST", "/service/login")
+        .WithJsonBody(new { firstName = first, secondName = second, lastName = last, password = password});
 
-    var loginResponse = await httpClient.SendRequest(loginRequest);
+    var resp = await client.SendRequest(req);
+    var body = await resp.Payload.Value.Content.ReadAsStringAsync();
 
-    if (loginResponse.IsError)
-    {
-        throw new Exception($"Login failed: {loginResponse.StatusCode}");
-    }
+    if (resp.IsError)
+        throw new Exception($"Login {first} failed: {resp.StatusCode}. Body: {body}");
 
-    var json = await loginResponse.Payload.Value.Content.ReadAsStringAsync();
-    using var doc = JsonDocument.Parse(json);
-    var accessToken = doc.RootElement.GetProperty("accessToken").GetString()
-                      ?? throw new Exception("Не удалось получить accessToken");
+    using var doc = JsonDocument.Parse(body);
+    return doc.RootElement.GetProperty("data").GetProperty("accessToken").GetString()
+           ?? throw new Exception("accessToken не найден");
+}
 
-    httpClient.DefaultRequestHeaders.Authorization =
-        new AuthenticationHeaderValue("Bearer", accessToken);
+static async Task<(string planAssigmentId, string userId)> GetCurrentAssignmentAsync(HttpClient client, string token)
+{
+    var req = Http.CreateRequest("GET", "/plan-assigment/current")
+        .WithHeader("Authorization", $"Bearer {token}");
+
+    var resp = await client.SendRequest(req);
+    var body = await resp.Payload.Value.Content.ReadAsStringAsync();
+
+    if (resp.IsError)
+        throw new Exception($"GET /plan-assigment/current failed: {resp.StatusCode}. Body: {body}");
+
+    using var doc = JsonDocument.Parse(body);
+    var assigments = doc.RootElement.GetProperty("data").GetProperty("assigments");
+    if (assigments.GetArrayLength() == 0)
+        throw new Exception("Нет активных назначений.");
+
+    var first = assigments[0];
+    var planAssigmentId = first.GetProperty("id").GetString()!;
+    var revizors = first.GetProperty("revizors");
+    var userId = revizors.GetArrayLength() > 0
+        ? revizors[0].GetProperty("id").GetString()!
+        : throw new Exception("В назначении нет ревизоров.");
+
+    return (planAssigmentId, userId);
+}
+
+// ── Сценарий 1: admin ───────────────────────────────────────
+using var adminClient = Http.CreateDefaultClient();
+adminClient.BaseAddress = new Uri(BaseUrl);
+
+string adminToken = string.Empty;
+
+var adminInit = async (IScenarioInitContext context) =>
+{
+    adminToken = await LoginAsync(adminClient, AdminFirst, AdminSecond, AdminLast, AdminPassword);
+    Console.WriteLine($"[ADMIN INIT] token: {adminToken[..Math.Min(20, adminToken.Length)]}...");
 };
 
-var scenario = Scenario.Create("Revizor_Service_Load", async context =>
+var adminScenario = Scenario.Create("Admin_Scenario", async context =>
 {
-    var step1 = await Step.Run("GET /plan", context, async () =>
+    var step1 = await Step.Run("ADMIN GET /plan", context, async () =>
     {
-        var request = Http.CreateRequest("GET", "/plan");
-        var response = await httpClient.SendRequest(request);
-        return response;   // Response<HttpResponseMessage> → IResponse
+        var req = Http.CreateRequest("GET", "/plan")
+            .WithHeader("Authorization", $"Bearer {adminToken}");
+        return await adminClient.SendRequest(req);
     });
 
-    var step2 = await Step.Run("GET /plan-assigment", context, async () =>
+    var step2 = await Step.Run("ADMIN GET /users", context, async () =>
     {
-        var request = Http.CreateRequest("GET", "/plan-assigment");
-        var response = await httpClient.SendRequest(request);
-        return response;
+        var req = Http.CreateRequest("GET", "/users")
+            .WithHeader("Authorization", $"Bearer {adminToken}");
+        return await adminClient.SendRequest(req);
     });
 
-    var step3 = await Step.Run("POST /record", context, async () =>
+    var step3 = await Step.Run("ADMIN GET /plan-assigment/current", context, async () =>
     {
-        var payload = new
-        {
-            assignmentId = Guid.NewGuid(),
-            comment = "Нагрузочный тест",
-            passedAt = DateTime.UtcNow
-        };
-
-        var request = Http.CreateRequest("POST", "/record")
-            .WithJsonBody(payload);
-
-        var response = await httpClient.SendRequest(request);
-        return response;
-    });
-
-    var step4 = await Step.Run("GET /reports", context, async () =>
-    {
-        var request = Http.CreateRequest("GET", "/reports");
-        var response = await httpClient.SendRequest(request);
-        return response;
+        var req = Http.CreateRequest("GET", "/plan-assigment/current")
+            .WithHeader("Authorization", $"Bearer {adminToken}");
+        return await adminClient.SendRequest(req);
     });
 
     return Response.Ok();
 })
-.WithInit(init)
-.WithWarmUpDuration(TimeSpan.FromSeconds(10))
+.WithInit(adminInit)
+.WithWarmUpDuration(TimeSpan.FromSeconds(3))
 .WithLoadSimulations(
-    Simulation.KeepConstant(copies: 50, during: TimeSpan.FromMinutes(2))
+    Simulation.KeepConstant(copies: 5, during: TimeSpan.FromSeconds(20))
 );
 
+// ── Сценарий 2: revizor4 ────────────────────────────────────
+using var revClient = Http.CreateDefaultClient();
+revClient.BaseAddress = new Uri(BaseUrl);
+
+string revToken = string.Empty;
+string planAssigmentId = string.Empty;
+string revizorUserId = string.Empty;
+
+var revInit = async (IScenarioInitContext context) =>
+{
+    revToken = await LoginAsync(revClient, RevFirst, RevSecond, RevLast, RevPassword);
+    Console.WriteLine($"[REV INIT] token: {revToken[..Math.Min(20, revToken.Length)]}...");
+
+    (planAssigmentId, revizorUserId) = await GetCurrentAssignmentAsync(revClient, revToken);
+    Console.WriteLine($"[REV INIT] planAssigmentId={planAssigmentId}, userId={revizorUserId}");
+};
+
+var revScenario = Scenario.Create("Revizor_Scenario", async context =>
+{
+    var step1 = await Step.Run("REV GET /plan", context, async () =>
+    {
+        var req = Http.CreateRequest("GET", "/plan")
+            .WithHeader("Authorization", $"Bearer {revToken}");
+        return await revClient.SendRequest(req);
+    });
+
+    var step2 = await Step.Run("REV GET /plan-assigment/current", context, async () =>
+    {
+        var req = Http.CreateRequest("GET", "/plan-assigment/current")
+            .WithHeader("Authorization", $"Bearer {revToken}");
+        return await revClient.SendRequest(req);
+    });
+
+    var step3 = await Step.Run("REV POST /record", context, async () =>
+    {
+        var payload = new
+        {
+            planAssigmentId,
+            endAt = DateTime.UtcNow.ToString("HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
+            passageWay = 0
+        };
+
+        var req = Http.CreateRequest("POST", "/record")
+            .WithHeader("Authorization", $"Bearer {revToken}")
+            .WithJsonBody(payload);
+
+        var resp = await revClient.SendRequest(req);
+
+        if (resp.IsError)
+        {
+            var body = await resp.Payload.Value.Content.ReadAsStringAsync();
+            Console.WriteLine($"[REV POST /record] {resp.StatusCode}: {body}");
+        }
+
+        return resp;
+    });
+
+    return Response.Ok();
+})
+.WithInit(revInit)
+.WithWarmUpDuration(TimeSpan.FromSeconds(3))
+.WithLoadSimulations(
+    Simulation.KeepConstant(copies: 5, during: TimeSpan.FromSeconds(20))
+);
+
+// ── Запуск обоих сценариев ──────────────────────────────────
 NBomberRunner
-    .RegisterScenarios(scenario)
+    .RegisterScenarios(adminScenario, revScenario)
+    .WithTestName("revizor_mixed_load")
+    .WithReportFolder("reports")
+    .WithReportFormats(ReportFormat.Html, ReportFormat.Txt, ReportFormat.Csv)
     .Run();

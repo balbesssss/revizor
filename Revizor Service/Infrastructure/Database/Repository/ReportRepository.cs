@@ -120,4 +120,9 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
     {
         await db.SaveChangesAsync(ct);
     }
+
+    public Task<Report?> ExistsReportsByUserAndPlan(Guid userId, Guid planId, CancellationToken ct)
+    {
+        return db.Reports.FirstOrDefaultAsync(r=> r.UserId == userId && r.PlanId == planId, ct);
+    }
 }

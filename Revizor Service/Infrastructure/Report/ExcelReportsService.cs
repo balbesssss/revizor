@@ -34,11 +34,17 @@ public class ExcelReportsServices(IConfiguration cfg) : IReportService
             }
         }
         var folder = Path.Combine(_folderReports, "Admin");
-        Directory.CreateDirectory(folder);
         var filePath = Path.Combine(folder, $"{reportDate.Month}_{reportDate.Year}.xlsx");
-        workbook.SaveAs(filePath);
+        try
+        {
+            workbook.SaveAs(filePath);
+            return filePath;
+        }
+        catch
+        {
+            throw new Exception("something problem");
+        }
 
-        return filePath;
     }
 
     public string CreateDocumentReportRevizor(string userNameInitials, List<RecordItem> records, DateTime reportDate)

@@ -1,0 +1,19 @@
+2026-12-10 08:30:01.300 +03:00 [WRN] [ThreadId:1] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-10 08:30:01.349 +03:00 [INF] [ThreadId:1] NBomber 6.7.1 started a new session: 2026-12-10_05-30-01_cc2a0bff
+2026-12-10 08:30:01.350 +03:00 [INF] [ThreadId:1] NBomber started as single node
+2026-12-10 08:30:01.353 +03:00 [INF] [ThreadId:1] License validation....
+2026-12-10 08:30:01.354 +03:00 [WRN] [ThreadId:1] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-10 08:30:01.376 +03:00 [INF] [ThreadId:1] Reports folder: /home/slizkiy/Рабочий стол/revizor/Revizor.LoadTests/bin/Debug/net10.0/reports
+2026-12-10 08:30:01.376 +03:00 [INF] [ThreadId:1] Plugins: no plugins were loaded
+2026-12-10 08:30:01.376 +03:00 [INF] [ThreadId:1] Reporting sinks: no reporting sinks were loaded
+2026-12-10 08:30:01.376 +03:00 [INF] [ThreadId:1] Starting init...
+2026-12-10 08:30:01.388 +03:00 [INF] [ThreadId:1] Target scenarios: Admin_Scenario, Revizor_Scenario
+2026-12-10 08:30:01.391 +03:00 [INF] [ThreadId:1] Start init scenario: Admin_Scenario
+2026-12-10 08:30:02.031 +03:00 [INF] [ThreadId:5] Start init scenario: Revizor_Scenario
+2026-12-10 08:30:02.553 +03:00 [INF] [ThreadId:5] Init finished
+2026-12-10 08:30:02.585 +03:00 [INF] [ThreadId:5] Starting warm up...
+2026-12-10 08:30:02.587 +03:00 [INF] [ThreadId:5] Warm up for scenarios: Admin_Scenario, Revizor_Scenario
+2026-12-10 08:30:02.592 +03:00 [INF] [ThreadId:5] Warm up duration: 00:00:03
+2026-12-10 08:30:04.615 +03:00 [WRN] [ThreadId:11] Stopping test early: Stopping test because of too many fails. Scenario 'Revizor_Scenario' contains '7208' fails.
+2026-12-10 08:30:05.883 +03:00 [INF] [ThreadId:11] Reports saved in folder: /home/slizkiy/Рабочий стол/revizor/Revizor.LoadTests/reports
+2026-12-10 08:30:05.884 +03:00 [WRN] [ThreadId:11] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.

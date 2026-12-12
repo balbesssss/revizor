@@ -12,7 +12,7 @@ public class PlanAssigment
     public User? PassBy { get; private set; }
     public Guid? ResponsiblePersonId { get; private set; } = null;
     public User? ResponsiblePerson { get; private set; }
-
+    public bool IsDone {get;set;} = false;
     private PlanAssigment() { }
 
     public PlanAssigment(Guid planId, Guid facilityId, DateTime passAt, Guid passById, Guid? responsiblePersonId = null)

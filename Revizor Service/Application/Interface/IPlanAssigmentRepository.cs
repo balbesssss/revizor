@@ -5,6 +5,7 @@ namespace Revizor_Service.Application.Interface;
 
 public interface IPlanAssigmentRepoitory
 {
+    Task<Guid?> GetByIdAsync(Guid assigmentId, CancellationToken ct);
     Task<(List<DataPlanOfAssigment>,int)> GetAllByPlanAsync
     (
         Guid planId, 

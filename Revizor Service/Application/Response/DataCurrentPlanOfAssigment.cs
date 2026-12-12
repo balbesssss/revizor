@@ -15,4 +15,5 @@ public class AssigmentItem
     public DateTime PassAt { get; set; }
     public required List<UserShort> Revizors { get; set; }
     public UserShort? ResponsiblePerson { get; set; }
+    public bool IsDone {get;set;}
 }

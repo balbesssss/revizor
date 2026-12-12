@@ -25,6 +25,11 @@ public static class RecordEndpoints
             return Results.NoContent();
         });
 
+        group.MapGet("/{assigmentId}", async (RecordHandler handler, Guid assigmentId, CancellationToken ct) =>
+        {
+            return await handler.GetByIdASync(assigmentId, ct);
+        });
+ 
         return app;
     }
 }

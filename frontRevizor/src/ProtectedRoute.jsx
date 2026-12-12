@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom';
+import { getUserFromCookie } from './LoginPage';
 
 function ProtectedRoute({ children, role }) {
   const user = getUserFromCookie();
@@ -9,18 +10,6 @@ function ProtectedRoute({ children, role }) {
     return <Navigate to="/login" replace />;
   }
   return children;
-}
-
-function getUserFromCookie() {
-  const match = document.cookie.split('; ').find(row => row.startsWith('userInfo='));
-  if (!match) return null;
-  const base64 = match.split('=')[1];
-  if (!base64) return null;
-  try {
-    return JSON.parse(atob(base64));
-  } catch {
-    return null;
-  }
 }
 
 export default ProtectedRoute

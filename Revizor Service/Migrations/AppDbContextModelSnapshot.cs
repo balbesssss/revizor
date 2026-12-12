@@ -105,6 +105,11 @@ namespace Revizor_Service.Migrations
                     b.Property<Guid>("FacilityId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsDone")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<DateTime>("PassAt")
                         .HasColumnType("timestamp with time zone");
 

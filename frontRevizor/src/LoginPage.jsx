@@ -98,16 +98,25 @@ function LoginPage() {
   );
 }
 
-function getUserFromCookie() {
+export function getUserFromCookie() {
   const match = document.cookie.split('; ').find(row => row.startsWith('userInfo='));
   if (!match) return null;
-  const base64 = match.split('=')[1];
+
+  const base64 = decodeURIComponent(match.substring('userInfo='.length));
+
   try {
-    console.log(JSON.parse(atob(base64)))
-    return JSON.parse(atob(base64));
-  } catch {
+    const binString = atob(base64);
+    const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0));
+    const jsonString = new TextDecoder().decode(bytes);
+
+    const data = JSON.parse(jsonString);
+    console.log(data);
+    return data;
+  } catch (e) {
+    console.error("Ошибка парсинга куки:", e);
     return null;
   }
 }
+
 
 export default LoginPage;

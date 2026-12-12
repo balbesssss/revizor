@@ -83,6 +83,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(u => u.Facility).WithMany().HasForeignKey(u => u.FacilityId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(u => u.PassBy).WithMany().HasForeignKey(u => u.PassById).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(u => u.ResponsiblePerson).WithMany().HasForeignKey(u => u.ResponsiblePersonId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(p=> p.IsDone).HasDefaultValue(false);
         });
 
         mb.Entity<Report>(e =>

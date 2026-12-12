@@ -39,7 +39,8 @@ public class PlanAssigmentHandler(
                             Id = r.ResponsiblePersonId!.Value,
                             FullName = r.ResponsiblePerson!.GetFullName()
                         })
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    IsDone = g.Select(p=> p.IsDone).First()
                 };
             })
             .ToList();

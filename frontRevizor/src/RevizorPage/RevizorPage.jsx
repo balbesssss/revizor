@@ -29,7 +29,7 @@ function RevizorPage() {
   useEffect(() => {
     let cancelled = false;
 
-    apiFetch(`${API_BASE}/plan/current`, { method: 'GET' })
+    apiFetch(`${API_BASE}/plan-assigment/current`, { method: 'GET' })
       .then((res) => {
         if (res.status === 404) return { data: [] };
         if (!res.ok) throw new Error(`Ошибка ${res.status}`);
@@ -37,7 +37,10 @@ function RevizorPage() {
       })
       .then((body) => {
         if (cancelled) return;
-        const raw = Array.isArray(body?.data) ? body.data : [];
+        
+        const candidate = body?.data?.assigments || body?.data?.items;
+        const raw = Array.isArray(candidate) ? candidate : [];
+
         const sorted = [...raw].sort(
           (a, b) => new Date(b.passAt).getTime() - new Date(a.passAt).getTime()
         );
@@ -53,14 +56,27 @@ function RevizorPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const handleCardClick = (a) => {
+  const handleCardClick = async (a) => {
+    if (a.isDone) {
+        // Если выполнен, идем на редактирование. Используем ID записи (recordId), который должен быть в назначении.
+        // Если recordId нет в объекте "a", запрашиваем запись по ID назначения.
+        const res = await apiFetch(`http://localhost:5196/record/${a.id}`);
+        if (!res.ok) {
+            alert('Не удалось загрузить запись');
+            return;
+        }
+        const data = await res.json();
+        navigate(`/record/edit/${data.data.planAssigmentId}`, { state: { record: data, assigment: a } });
+        return;
+    }
+    // Если записи нет — создаём новую
     navigate(`/record/${a.id}`, {
-      state: {
-        assigmentId: a.id,
-        facilityTitle: a.facility?.title ?? '',
-        facilityLocation: a.facility?.location ?? '',
-        passAt: a.passAt,
-      },
+        state: {
+            assigmentId: a.id,
+            facilityTitle: a.facilityTitle,
+            facilityLocation: a.facilityLocation,
+            passAt: a.passAt,
+        },
     });
   };
 
@@ -84,7 +100,7 @@ function RevizorPage() {
             {assigments.map((a, index) => (
               <button
                 key={a.id}
-                className={styles.card}
+                className={`${styles.card} ${a.isDone ? styles.cardDone : ''}`}
                 onClick={() => handleCardClick(a)}
                 style={{ animationDelay: `${index * 0.06}s` }}
               >
@@ -95,14 +111,16 @@ function RevizorPage() {
                 <span className={styles.cardRow}>
                   <span className={styles.cardLabel}>Объект</span>
                   <span className={styles.cardValue}>
-                    {a.facility?.title || '—'}
-                    {a.facility?.location ? `, ${a.facility.location}` : ''}
+                    {a.facilityTitle} {a.facilityLocation}
                   </span>
                 </span>
                 <span className={styles.cardRow}>
                   <span className={styles.cardLabel}>Время начала</span>
                   <span className={styles.cardValue}>{formatTime(a.passAt)}</span>
                 </span>
+                {a.isDone && (
+                  <span className={styles.cardStatus}>✔ Выполнено (нажмите для изменения)</span>
+                )}
               </button>
             ))}
           </div>

@@ -67,6 +67,14 @@ function App() {
           </ProtectedRoute>
         }
       />
+      <Route 
+        path="/record/edit/:recordId" 
+        element={
+            <ProtectedRoute role="revizor">
+                <RecordPage />
+            </ProtectedRoute>
+         } 
+      />
 
       <Route path="/" element={<RoleRedirect />} />
       <Route path="*" element={<Navigate to="/" replace />} />

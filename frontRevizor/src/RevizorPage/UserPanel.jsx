@@ -1,18 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import styles from './UserPanel.module.css';
-
-function getUserFromCookie() {
-  const match = document.cookie.split('; ').find((row) => row.startsWith('userInfo='));
-  if (!match) return null;
-  const base64 = match.split('=')[1];
-  if (!base64) return null;
-  try {
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    return JSON.parse(atob(padded));
-  } catch {
-    return null;
-  }
-}
+import { getUserFromCookie } from '../LoginPage';
 
 function UserPanel() {
   const navigate = useNavigate();

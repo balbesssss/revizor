@@ -62,10 +62,8 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
         return (items, totalCount);
     }
 
-    public Task<PlanAssigment?> GetByAssigmentIdAndTargetUserAsync(Guid assigmentId, Guid targetUserId, CancellationToken ct)
-    {
-        return db.PlanAssigments.FirstOrDefaultAsync(p => p.Id == assigmentId && p.PassById == targetUserId, ct);
-    }
+    public Task<PlanAssigment?> GetByAssigmentIdAndTargetUserAsync(Guid assigmentId, Guid targetUserId, CancellationToken ct) =>
+        db.PlanAssigments.FirstOrDefaultAsync(p => p.Id == assigmentId && p.PassById == targetUserId, ct);
 
     public async Task<(string plan, List<PlanAssigment> assigments)> GetAssigmentByCurrentPlan(Guid? revizorId, CancellationToken ct)
     {
@@ -92,4 +90,7 @@ public class PlanAssignmentsRepository(AppDbContext db) : IPlanAssigmentRepoitor
 
         return (currentPlan.Name, assigments);
     }
+
+    public async Task<Guid?> GetByIdAsync(Guid assigmentId, CancellationToken ct) =>
+        await db.PlanAssigments.Where(p=> p.Id == assigmentId).Select(p=> p.Id).FirstOrDefaultAsync(ct);
 }

@@ -21,11 +21,11 @@ public static class ReportEndpoints
         group.MapGet("/", async (
             ReportHandler handler, 
             CancellationToken ct,
-            int page,
-            int pageSize,
-            string? search,
-            string? sortBy,
-            bool desc
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            string? sortBy = null,
+            bool desc = false
             ) =>
         {
             var results = await handler.GetAllAsync(page,pageSize,search, sortBy, desc,ct);
@@ -42,7 +42,6 @@ public static class ReportEndpoints
 
         group.MapGet("/{reportId}/download", async (
             ReportHandler handler,
-            IConfiguration cfg,
             Guid reportId,
             CancellationToken ct
             ) =>
@@ -56,7 +55,7 @@ public static class ReportEndpoints
                                         ExceptionCode.NotFound));
 
             return Results.File(
-                path: $"{cfg["folderReports"]}/{report.FilePath}",
+                path: $"/{report.FilePath}",
                 contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileDownloadName: $"{report.Plan.PeriodStart.Month}_{report.Plan.PeriodStart.Year}.xlsx"
             );
