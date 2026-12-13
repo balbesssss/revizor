@@ -58,8 +58,6 @@ function RevizorPage() {
 
   const handleCardClick = async (a) => {
     if (a.isDone) {
-        // Если выполнен, идем на редактирование. Используем ID записи (recordId), который должен быть в назначении.
-        // Если recordId нет в объекте "a", запрашиваем запись по ID назначения.
         const res = await apiFetch(`http://localhost:5196/record/${a.id}`);
         if (!res.ok) {
             alert('Не удалось загрузить запись');
@@ -69,7 +67,6 @@ function RevizorPage() {
         navigate(`/record/edit/${data.data.planAssigmentId}`, { state: { record: data, assigment: a } });
         return;
     }
-    // Если записи нет — создаём новую
     navigate(`/record/${a.id}`, {
         state: {
             assigmentId: a.id,

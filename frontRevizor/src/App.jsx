@@ -1,22 +1,11 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import LoginPage from './LoginPage';
+import {LoginPage, getUserFromCookie} from './LoginPage';
 import AdminPage from './AdminPage/AdminPage';
 import RevizorPage from './RevizorPage/RevizorPage';
 import RecordPage from './RevizorPage/RecordPage';
 import ReportsPage from './RevizorPage/ReportsPage';
 import ProtectedRoute from './ProtectedRoute';
 
-function getUserFromCookie() {
-  const match = document.cookie.split('; ').find(row => row.startsWith('userInfo='));
-  if (!match) return null;
-  const base64 = match.split('=')[1];
-  try {
-    console.log(JSON.parse(atob(base64)))
-    return JSON.parse(atob(base64));
-  } catch {
-    return null;
-  }
-}
 
 function RoleRedirect() {
   const user = getUserFromCookie();

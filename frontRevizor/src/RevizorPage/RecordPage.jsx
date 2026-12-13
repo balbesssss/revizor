@@ -21,30 +21,24 @@ function formatTime(value) {
 }
 
 function RecordPage() {
-  // Получаем оба параметра. Один из них будет undefined.
   const { assigmentId, recordId } = useParams();
-  const isEdit = Boolean(recordId); // Если есть recordId — это редактирование
-
+  const isEdit = Boolean(recordId); 
   const location = useLocation();
   const navigate = useNavigate();
-
   const [assigment, setAssigment] = useState(location.state?.assigment || null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
   const [endAt, setEndAt] = useState('');
   const [passageWay, setPassageWay] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  // Загрузка данных при монтировании
   useEffect(() => {
     let cancelled = false;
 
     const loadData = async () => {
       try {
         if (isEdit) {
-          // РЕЖИМ РЕДАКТИРОВАНИЯ: грузим существующую запись
           const res = await apiFetch(`${API_BASE}/record/${recordId}`);
           if (!res.ok) throw new Error('Запись не найдена');
           const body = await res.json();
@@ -59,7 +53,6 @@ function RecordPage() {
           setEndAt(rec.endAt || '');
           setPassageWay(rec.passageWay || '');
         } else {
-          // РЕЖИМ СОЗДАНИЯ: если пришли по прямой ссылке (без state), грузим назначение
           if (!assigment) {
             const res = await apiFetch(`${API_BASE}/plan-assigment/current`);
             if (!res.ok) throw new Error(`Ошибка ${res.status}`);
@@ -110,10 +103,7 @@ function RecordPage() {
         }
         passageWayValue = num;
       }
-
       setSubmitting(true);
-
-      // Формируем запрос в зависимости от режима
       const url = isEdit ? `${API_BASE}/record/${recordId}` : `${API_BASE}/record/`;
       const method = isEdit ? 'PATCH' : 'POST';
       

@@ -1,57 +1,56 @@
 import { useState, useEffect } from 'react';
-import styles from './RolePage.module.css'
+import styles from './RolePage.module.css';
 import { apiFetch } from '../../api';
-import EditRoleModal from './RoleEdit';
-import RoleAddModal from './RoleAdd';
+import RoleModal from './RoleModal';
 
 function RolePage() {
   const [roles, setRoles] = useState([]);
   const [selectedRole, setSelectedRole] = useState(null);
-  const [editingRole, setEditingRole] = useState(null);
-  const [IsAdd, setIsAdd] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false);
 
-  useEffect(() => {
-    apiFetch('/roles')
+  const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
+
+  const loadRoles = () => {
+    apiFetch('/roles', { headers: authHeaders() })
       .then(res => res.json())
       .then(data => setRoles(data.data));
-  }, []);
-
-  const handleAddSave = async () => {
-    const res = await apiFetch('http://localhost:5196/roles');
-    const data = await res.json();
-    setRoles(data.data);
-    setIsAdd(false);
   };
 
-    const handleDelete = async (id) => {
-      if (!confirm('Удалить роль?')) { setSelectedRole(null); return;}
-      const res = apiFetch(`http://localhost:5196/roles/${id}`, { 
-      method: 'DELETE'
+  useEffect(() => {
+    loadRoles();
+  }, []);
+
+  const handleDelete = async (id) => {
+    if (!confirm('Удалить роль?')) { setSelectedRole(null); return; }
+    const res = await apiFetch(`http://localhost:5196/roles/${id}`, { 
+      method: 'DELETE',
+      headers: authHeaders()
     });
-    if ((await res).status !== 204 ) {
-      alert ("Нельзя удалить запись")
+    if (res.status !== 204) {
+      alert('Нельзя удалить запись');
       return;
     }
     setRoles(roles.filter(r => r.id !== id));
     setSelectedRole(null);
   };
 
-  const handleSave = (updatedRole) => {
-    setRoles(roles.map(r => r.id === updatedRole.id ? updatedRole : r));
+  const handleSave = () => {
+    setModalOpen(false);
     setSelectedRole(null);
+    loadRoles();
   };
 
   return (
     <div>
       <div className={styles.header}>
         <h2>Роли</h2>
-        <button onClick={() => setIsAdd(true)}>+ Добавить</button>
+        <button onClick={() => { setSelectedRole(null); setModalOpen(true); }}>+ Добавить</button>
       </div>
 
       {selectedRole && (
         <div className={styles.actions}>
           <span>Выбрано: {selectedRole.name}</span>
-          <button onClick={() => setEditingRole(selectedRole)}>Изменить</button>
+          <button onClick={() => { setModalOpen(true); }}>Изменить</button>
           <button onClick={() => handleDelete(selectedRole.id)}>Удалить</button>
           <button onClick={() => setSelectedRole(null)}>Отмена</button>
         </div>
@@ -77,19 +76,14 @@ function RolePage() {
           ))}
         </tbody>
       </table>
-      {editingRole && (
-        <EditRoleModal
-          role={editingRole}
-          onClose={() => setEditingRole(null)}
+
+      {modalOpen && (
+        <RoleModal 
+          role={selectedRole}
           onSave={handleSave}
+          onClose={() => { setModalOpen(false); setSelectedRole(null); }}
         />
       )}
-      {IsAdd && (
-      <RoleAddModal
-        onClose={() => setIsAdd(false)}
-        onSave={handleAddSave}
-      />
-    )}
     </div>
   );
 }

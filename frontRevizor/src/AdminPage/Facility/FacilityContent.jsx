@@ -1,27 +1,23 @@
 import { useEffect, useState } from "react";
 import styles from '../Role/RolePage.module.css';
 import { apiFetch } from "../../api";
-import FacilityAddModal from "./FacilityAdd";
-import EditFacility from "./EditFacility";
+import FacilityModal from "./FacilityModal"; 
 import { useDebounce } from '../../hooks/useDebounce';
 import Pagination from '../../components/Pagination';
 
 function FacilityContent () {
     const [facility, setFacility] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [IsAdd, setIsAdd] = useState(false);
     const [selectedFacility, setSelectedFacility] = useState(null);
-    const [edit, setEdit] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
 
-    // Состояния для пагинации и фильтрации
     const [page, setPage] = useState(1);
     const [pageSize] = useState(10);
     const [search, setSearch] = useState('');
-    const [sortBy, setSortBy] = useState('title'); // по умолчанию сортируем по названию
-    const [desc, setDesc] = useState(false); // false = по возрастанию (А-Я)
+    const [sortBy, setSortBy] = useState('title');
+    const [desc, setDesc] = useState(false);
     const [pagination, setPagination] = useState({ totalPages: 0, hasNextPage: false, hasPreviousPage: false });
 
-    // Дебаунс для поиска
     const debouncedSearch = useDebounce(search, 500);
 
     const loadFacilities = () => {
@@ -57,13 +53,7 @@ function FacilityContent () {
     const handleSort = (field) => {
         if (sortBy === field) setDesc(!desc);
         else { setSortBy(field); setDesc(false); }
-        setPage(1); // при смене сортировки сбрасываемся на 1-ю страницу
-    };
-
-    const handleAddSave = async () => {
-        // После добавления перезагружаем список (чтобы получить актуальную пагинацию)
-        loadFacilities();
-        setIsAdd(false);
+        setPage(1);
     };
 
     const handleDelete = async () => {
@@ -73,16 +63,16 @@ function FacilityContent () {
         });
         if (res.ok) {
             setSelectedFacility(null);
-            loadFacilities(); // перезагружаем список после удаления
+            loadFacilities();
         } else {
             alert("Ошибка удаления");
         }
     }; 
 
-    const handleEditSave = (updatedFacility) => {
+    const handleSave = () => {
         setSelectedFacility(null);
-        setEdit(false);
-        loadFacilities(); // перезагружаем после редактирования
+        setModalOpen(false);
+        loadFacilities();
     };
 
     if (loading) return <h1>Загрузка...</h1>;
@@ -97,13 +87,13 @@ function FacilityContent () {
                     value={search} 
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }} 
                 />
-                <button onClick={() => setIsAdd(true)}>+ Добавить</button>
+                <button onClick={() => { setSelectedFacility(null); setModalOpen(true); }}>+ Добавить</button>
             </div>
 
             {selectedFacility && (
                 <div className={styles.actions}>
-                    <span>Выбрано: {selectedFacility.id}</span>
-                    <button onClick={() => setEdit(true)}>Изменить</button>
+                    <span>Выбрано: {selectedFacility.title}</span>
+                    <button onClick={() => { setModalOpen(true); }}>Изменить</button>
                     <button onClick={() => handleDelete()}>Удалить</button>
                     <button onClick={() => setSelectedFacility(null)}>Отмена</button>
                 </div>
@@ -144,13 +134,13 @@ function FacilityContent () {
                 onPageChange={setPage} 
             />
 
-            {edit && <EditFacility 
-                facility={selectedFacility} 
-                onSave={handleEditSave}
-                onClose={() => { setEdit(false); setSelectedFacility(null); }}
-            />}
-            
-            {IsAdd && <FacilityAddModal onClose={() => setIsAdd(false)} onSave={handleAddSave}/>}
+            {modalOpen && (
+                <FacilityModal 
+                    facility={selectedFacility}
+                    onSave={handleSave}
+                    onClose={() => { setModalOpen(false); setSelectedFacility(null); }}
+                />
+            )}
         </div>
     );
 } 

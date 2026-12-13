@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import styles from '../Role/RolePage.module.css';
 import { apiFetch } from "../../api";
-import PlanEditModal from "./PlanEditModal";
-import PlanAddModal from "./PlanAddModal";
+import PlanModal from "./PlanModal";
 import AssignmentAddModal from "./AssigmentAddModal";
 import { useDebounce } from '../../hooks/useDebounce';
 import Pagination from '../../components/Pagination';
@@ -12,8 +11,7 @@ function PlanContent() {
     const [selectedPlan, setSelectedPlan] = useState(null);
     const [isSelect, setIsSelect] = useState(false);
     const [dataSelectedPlan, setDataSelectedPlan] = useState([]);
-    const [isEditOpen, setIsEditOpen] = useState(false);
-    const [isAddPlanOpen, setIsAddPlanOpen] = useState(false);
+    const [planModalOpen, setPlanModalOpen] = useState(false);
     const [isAddAssignmentOpen, setIsAddAssignmentOpen] = useState(false);
 
     const [page, setPage] = useState(1);
@@ -63,14 +61,9 @@ function PlanContent() {
         setPage(1);
     };
 
-    const handlePlanSaved = (updatedPlan) => {
-        setSelectedPlan(updatedPlan);
-        setIsEditOpen(false);
-        loadPlans();
-    };
-
-    const handlePlanAdded = () => {
-        setIsAddPlanOpen(false);
+    const handlePlanSaved = () => {
+        setPlanModalOpen(false);
+        setSelectedPlan(null);
         loadPlans();
     };
 
@@ -103,7 +96,7 @@ function PlanContent() {
                 <div className={styles.header}>
                     <h1>{selectedPlan.name} {selectedPlan.isArchived && '(архивный)'}</h1>
                     <div>
-                        <button onClick={() => setIsEditOpen(true)}>Изменить план</button>
+                        <button onClick={() => setPlanModalOpen(true)}>Изменить план</button>
                         <button onClick={() => setIsAddAssignmentOpen(true)}>+ Добавить назначение</button>
                         {!selectedPlan.isArchived && <button onClick={handleArchive}>Архивировать</button>}
                     </div>
@@ -129,8 +122,16 @@ function PlanContent() {
                     </table>
                 )}
 
-                {isEditOpen && <PlanEditModal plan={selectedPlan} onSave={handlePlanSaved} onClose={() => setIsEditOpen(false)} />}
-                {isAddAssignmentOpen && <AssignmentAddModal planId={selectedPlan.id} onSave={handleAssignmentAdded} onClose={() => setIsAddAssignmentOpen(false)} />}
+                {planModalOpen && (
+                    <PlanModal 
+                        plan={selectedPlan}
+                        onSave={handlePlanSaved} 
+                        onClose={() => setPlanModalOpen(false)} 
+                    />
+                )}
+                {isAddAssignmentOpen && (
+                    <AssignmentAddModal planId={selectedPlan.id} onSave={handleAssignmentAdded} onClose={() => setIsAddAssignmentOpen(false)} />
+                )}
             </div>
         );
     }
@@ -145,7 +146,7 @@ function PlanContent() {
                     value={search} 
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }} 
                 />
-                <button onClick={() => setIsAddPlanOpen(true)}>+ Добавить</button>
+                <button onClick={() => { setSelectedPlan(null); setPlanModalOpen(true); }}>+ Добавить</button>
             </div>
 
             <table className={styles.table}>
@@ -185,7 +186,13 @@ function PlanContent() {
                 onPageChange={setPage} 
             />
 
-            {isAddPlanOpen && <PlanAddModal onSave={handlePlanAdded} onClose={() => setIsAddPlanOpen(false)} />}
+            {planModalOpen && (
+                <PlanModal 
+                    plan={null}
+                    onSave={handlePlanSaved} 
+                    onClose={() => setPlanModalOpen(false)} 
+                />
+            )}
         </div>
     );
 }

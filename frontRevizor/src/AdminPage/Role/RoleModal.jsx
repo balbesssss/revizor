@@ -2,25 +2,32 @@ import { useState } from 'react';
 import styles from './RoleEdit.module.css';
 import { apiFetch } from '../../api';
 
-  function RoleAddModal({onSave, onClose}) {
-  const [name, setName] = useState("");
+function RoleModal({ role, onSave, onClose }) {
+  const isEdit = Boolean(role);
+  const [name, setName] = useState(role?.name || '');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (name.trim() == "") {
-      alert("роль не может быть пустой")
-      return ;
+
+    if (name.trim() === '') {
+      alert('Роль не может быть пустой');
+      return;
     }
-    const res = await apiFetch(`http://localhost:5196/roles`, {
-      method: 'POST',
+
+    const url = isEdit 
+      ? `http://localhost:5196/roles/${role.id}` 
+      : 'http://localhost:5196/roles';
+    const method = isEdit ? 'PATCH' : 'POST';
+
+    const res = await apiFetch(url, {
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name })
     });
 
     if (res.ok) {
-      onSave({name});
-      onClose()
+      onSave();
+      onClose();
     } else {
       alert('Ошибка сохранения');
     }
@@ -29,7 +36,7 @@ import { apiFetch } from '../../api';
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <h3>Создать роль</h3>
+        <h3>{isEdit ? 'Изменить роль' : 'Создать роль'}</h3>
         <form onSubmit={handleSubmit}>
           <label>
             Название:
@@ -51,4 +58,4 @@ import { apiFetch } from '../../api';
   );
 }
 
-export default RoleAddModal;
+export default RoleModal;

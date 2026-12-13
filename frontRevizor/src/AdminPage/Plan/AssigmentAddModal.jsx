@@ -6,7 +6,6 @@ function AssignmentAddModal({ planId, onSave, onClose }) {
     const [facilities, setFacilities] = useState([]);
     const [users, setUsers] = useState([]);
     
-    // Стейт для списка назначений (каждое — это объект с полями)
     const [assignments, setAssignments] = useState([
         { facilityId: '', passAt: '', passById: '', responsiblePersonId: '' }
     ]);
@@ -14,7 +13,6 @@ function AssignmentAddModal({ planId, onSave, onClose }) {
     const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
 
     useEffect(() => {
-        // Загружаем объекты и пользователей (используем ?pageSize=1000, чтобы взять всё)
         apiFetch('http://localhost:5196/facility?pageSize=1000', { headers: authHeaders() })
             .then(res => res.json())
             .then(data => {
@@ -30,21 +28,18 @@ function AssignmentAddModal({ planId, onSave, onClose }) {
             });
     }, []);
 
-    // Обработчик изменения поля в конкретной строке
     const handleChange = (index, field, value) => {
         const newAssignments = [...assignments];
         newAssignments[index][field] = value;
         setAssignments(newAssignments);
     };
 
-    // Добавить новую пустую строку
     const addRow = () => {
         setAssignments([...assignments, { facilityId: '', passAt: '', passById: '', responsiblePersonId: '' }]);
     };
 
-    // Удалить строку по индексу
     const removeRow = (index) => {
-        if (assignments.length === 1) return; // Хотя бы одна строка должна остаться
+        if (assignments.length === 1) return; 
         const newAssignments = assignments.filter((_, i) => i !== index);
         setAssignments(newAssignments);
     };
@@ -52,14 +47,12 @@ function AssignmentAddModal({ planId, onSave, onClose }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Валидация: проверяем, что все строки заполнены
         const isValid = assignments.every(a => a.facilityId && a.passAt && a.passById);
         if (!isValid) {
             alert('Заполните объект, время и ревизора для всех строк');
             return;
         }
 
-        // Формируем массив для отправки на бэкенд
         const payload = assignments.map(a => ({
             facilityId: a.facilityId,
             passAt: new Date(a.passAt).toISOString(),
@@ -70,7 +63,7 @@ function AssignmentAddModal({ planId, onSave, onClose }) {
         const res = await apiFetch(`http://localhost:5196/plan-assigment/${planId}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeaders() },
-            body: JSON.stringify(payload) // Отправляем МАССИВ
+            body: JSON.stringify(payload)
         });
 
         if (res.ok) {
