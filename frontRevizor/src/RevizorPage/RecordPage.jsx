@@ -22,12 +22,16 @@ function formatTime(value) {
 
 function RecordPage() {
   const { assigmentId, recordId } = useParams();
-  const isEdit = Boolean(recordId); 
+  const isEdit = Boolean(recordId);
+
   const location = useLocation();
   const navigate = useNavigate();
+
   const [assigment, setAssigment] = useState(location.state?.assigment || null);
+  const [record, setRecord] = useState(location.state?.record || null); // ID записи для PATCH
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const [endAt, setEndAt] = useState('');
   const [passageWay, setPassageWay] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -41,34 +45,30 @@ function RecordPage() {
         if (isEdit) {
           const res = await apiFetch(`${API_BASE}/record/${recordId}`);
           if (!res.ok) throw new Error('Запись не найдена');
+          
           const body = await res.json();
-          const rec = body.data;
+          console.log('ОТВЕТ ОТ БЭКЕНДА:', body); 
 
+          const rec = body.data || body; 
+
+          if (!rec) {
+            throw new Error('Бэкенд вернул пустой ответ');
+          }
+
+          if (!rec.planAssigmentId) {
+            console.error('В объекте нет planAssigmentId!', rec);
+          }
+
+          setRecord(rec); 
           setAssigment({
-            assigmentId: rec.planAssigmentId,
+            assigmentId: rec.planAssigmentId, 
             facilityTitle: rec.facilityTitle || 'Объект',
             facilityLocation: rec.facilityLocation || '',
             passAt: rec.passAt || new Date().toISOString(),
           });
           setEndAt(rec.endAt || '');
-          setPassageWay(rec.passageWay || '');
+          setPassageWay(rec.passageWay ?? '');
         } else {
-          if (!assigment) {
-            const res = await apiFetch(`${API_BASE}/plan-assigment/current`);
-            if (!res.ok) throw new Error(`Ошибка ${res.status}`);
-            const body = await res.json();
-            
-            const list = body?.data?.assigments || body?.data?.items || [];
-            const found = list.find(a => a.id === assigmentId);
-            
-            if (!found) throw new Error('Назначение не найдено');
-            setAssigment({
-              assigmentId: found.id,
-              facilityTitle: found.facilityTitle,
-              facilityLocation: found.facilityLocation,
-              passAt: found.passAt,
-            });
-          }
         }
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -79,7 +79,7 @@ function RecordPage() {
 
     loadData();
     return () => { cancelled = true; };
-  }, [isEdit, recordId, assigmentId, assigment]);
+  }, [isEdit, recordId, assigmentId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,13 +103,15 @@ function RecordPage() {
         }
         passageWayValue = num;
       }
+
       setSubmitting(true);
-      const url = isEdit ? `${API_BASE}/record/${recordId}` : `${API_BASE}/record/`;
+
+      const url = isEdit ? `${API_BASE}/record/${record.id}` : `${API_BASE}/record/`;
       const method = isEdit ? 'PATCH' : 'POST';
       
       const payload = isEdit
-        ? { endAt: endAtTime, passageWay: passageWayValue }
-        : { planAssigmentId: assigment.assigmentId, endAt: endAtTime, passageWay: passageWayValue };
+        ? { endAt: endAtTime, passageWay: passageWayValue ?? 0 }
+        : { planAssigmentId: assigment.assigmentId, endAt: endAtTime, passageWay: passageWayValue ?? 0 };
 
       const res = await apiFetch(url, {
         method,

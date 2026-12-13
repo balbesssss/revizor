@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import {LoginPage, getUserFromCookie} from './LoginPage';
+import LoginPage from './LoginPage';
+import { getUserFromCookie } from './LoginPage';
 import AdminPage from './AdminPage/AdminPage';
 import RevizorPage from './RevizorPage/RevizorPage';
 import RecordPage from './RevizorPage/RecordPage';

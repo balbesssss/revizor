@@ -58,13 +58,14 @@ function RevizorPage() {
 
   const handleCardClick = async (a) => {
     if (a.isDone) {
-        const res = await apiFetch(`http://localhost:5196/record/${a.id}`);
+        const res = await apiFetch(`${API_BASE}/record/${a.id}`);
         if (!res.ok) {
             alert('Не удалось загрузить запись');
             return;
         }
-        const data = await res.json();
-        navigate(`/record/edit/${data.data.planAssigmentId}`, { state: { record: data, assigment: a } });
+        const body = await res.json();
+        const record = body.data;
+        navigate(`/record/edit/${a.id}`, { state: { record, assigment: a } });
         return;
     }
     navigate(`/record/${a.id}`, {
