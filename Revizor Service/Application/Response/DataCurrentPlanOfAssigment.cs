@@ -2,6 +2,7 @@ namespace Revizor_Service.Application.Response;
 
 public class DataCurrentPlanOfAssigment
 {
+    public Guid PlanId { get; set; } 
     public required string NamePlan { get; set; }
     public required List<AssigmentItem> Assigments { get; set; }
 }

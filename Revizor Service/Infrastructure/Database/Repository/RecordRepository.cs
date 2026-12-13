@@ -26,5 +26,5 @@ public class RecordRepository(AppDbContext db) : IRecordRepoitory
     public async Task<RecordResponse?> GetRecordByAssigment(Guid assigmentId, CancellationToken ct) =>
         await db.Records.Where(r=> r.PlanAssigmentId == assigmentId).Select(r=> new RecordResponse (
             r.Id, r.PlanAssigmentId, r.EndAt, r.PassageWay
-        )).FirstOrDefaultAsync();
+        )).FirstOrDefaultAsync(ct);
 }

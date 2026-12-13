@@ -11,7 +11,7 @@ public interface IReportRepoitory
     Task AddAsync(Report report, CancellationToken ct);
     Task<PagedResults<DataReportToFront>> GetAllAsync
     (
-        Guid? userId,
+        Guid userId,
         int page,
         int pageSize,
         string? search,

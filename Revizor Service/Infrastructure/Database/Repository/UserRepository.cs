@@ -67,7 +67,8 @@ public class UserRepository(AppDbContext db) : IUserRepository
                 Id = u.Id,
                 FullName = u.GetFullName(),
                 Role = u.Role!.Name,
-                CreatedAt = u.CreatedAt
+                CreatedAt = u.CreatedAt, 
+                IsActive = u.IsActive
             })
             .ToListAsync(ct);
 

@@ -27,5 +27,21 @@ public static class MiddleWare
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.Use(async (context, next) =>
+        {
+            if ((bool)context.User.Identity?.IsAuthenticated!)
+            {
+                var isActiveClaim = context.User.FindFirst("isActive")!.Value;
+
+                if (!bool.TryParse(isActiveClaim, out var isActive) || !isActive)
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    await context.Response.WriteAsJsonAsync(ApiResponses.Fail("you blocked", ExceptionCode.Forbidden));
+                    return;
+                }
+            }
+            await next(context);
+        });
+
     }
 }

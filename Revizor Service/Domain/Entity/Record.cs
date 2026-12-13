@@ -12,7 +12,7 @@ public class Record
         get => _passegeWay;
         private set
         {
-            if (value <= 0) throw new ArgumentException($"value {nameof(PassageWay)} must be great than 0");
+            if (value < 0) throw new ArgumentException($"value {nameof(PassageWay)} must be great than 0");
             _passegeWay = value;
         }
     }

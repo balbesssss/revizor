@@ -1,4 +1,6 @@
 using ClosedXML.Excel;
+using iText.IO.Font;
+using iText.Kernel.Font;
 using iText.Kernel.Pdf;
 using iText.Layout;
 using iText.Layout.Element;
@@ -55,30 +57,35 @@ public class PlanExportService : IPlanExportService
     }
 
     private static ExportedFile BuildPDF(DataCurrentPlanOfAssigment data)
-    {
+    {   
         using var stream = new MemoryStream();
         using (var writer = new PdfWriter(stream))
         using (var pdf = new PdfDocument(writer))
         using (var document = new Document(pdf))
         {
+            string fontPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "fonts", "arialmt.ttf");
+            PdfFont font = PdfFontFactory.CreateFont(fontPath, PdfEncodings.IDENTITY_H, PdfFontFactory.EmbeddingStrategy.FORCE_EMBEDDED);
+
             document.Add(new Paragraph(data.NamePlan)
-            .SetTextAlignment(TextAlignment.CENTER)
-            .SetFontSize(20));
+                .SetTextAlignment(TextAlignment.CENTER)
+                .SetFontSize(20)
+                .SetFont(font));
 
             var table = new Table(5);
-            table.AddHeaderCell("Title");
-            table.AddHeaderCell("Location");
-            table.AddHeaderCell("Time");
-            table.AddHeaderCell("Revizors");
-            table.AddHeaderCell("ResponsiblePerson");
+            
+            table.AddHeaderCell(new Cell().Add(new Paragraph("Наименование").SetFont(font)));
+            table.AddHeaderCell(new Cell().Add(new Paragraph("Расположение").SetFont(font)));
+            table.AddHeaderCell(new Cell().Add(new Paragraph("Время").SetFont(font)));
+            table.AddHeaderCell(new Cell().Add(new Paragraph("Ревизоры").SetFont(font)));
+            table.AddHeaderCell(new Cell().Add(new Paragraph("Ответственный").SetFont(font)));
 
             foreach (var item in data.Assigments)
             {
-                table.AddCell(item.FacilityTitle);
-                table.AddCell(item.FacilityLocation);
-                table.AddCell(item.PassAt.ToString("dd:MM:yyyy hh:mm:ss"));
-                table.AddCell(string.Join("|", item.Revizors.Select(r => r.FullName)));
-                table.AddCell(item.ResponsiblePerson?.FullName ?? "underfiend");
+                table.AddCell(new Cell().Add(new Paragraph(item.FacilityTitle ?? "—").SetFont(font)));
+                table.AddCell(new Cell().Add(new Paragraph(item.FacilityLocation ?? "—").SetFont(font)));
+                table.AddCell(new Cell().Add(new Paragraph(item.PassAt.ToString("dd.MM.yyyy HH:mm:ss")).SetFont(font)));
+                table.AddCell(new Cell().Add(new Paragraph(string.Join(" | ", item.Revizors.Select(r => r.FullName))).SetFont(font)));
+                table.AddCell(new Cell().Add(new Paragraph(item.ResponsiblePerson?.FullName ?? "Не назначен").SetFont(font)));
             }
             document.Add(table);
         }
@@ -100,10 +107,15 @@ public class PlanExportService : IPlanExportService
             for (int i = 0; i < data.Assigments.Count; i++)
             {
                 writer.Write(data.Assigments[i].FacilityTitle);
+                writer.Write("|");
                 writer.Write(data.Assigments[i].FacilityLocation);
+                writer.Write("|");
                 writer.Write(data.Assigments[i].PassAt);
+                writer.Write("|");
                 writer.Write(string.Join("* ", data.Assigments[i].Revizors.Select(a => a.FullName)));
-                writer.Write(data.Assigments[i].ResponsiblePerson);
+                writer.Write("|");
+                writer.Write(data.Assigments[i].ResponsiblePerson!.FullName);
+                writer.WriteLine();
             }
         }
 

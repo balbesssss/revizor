@@ -14,7 +14,7 @@ public class PlanAssigmentHandler(
     public async Task<DataCurrentPlanOfAssigment> GetAssigmentByCurrentPlan(CancellationToken ct)
     {
         Guid? revizorId = currentUserService.IsAdmin ? null : currentUserService.UserId;
-        var (plan, assigment) = await repoAssigment.GetAssigmentByCurrentPlan(revizorId, ct);
+        var (id,plan, assigment) = await repoAssigment.GetAssigmentByCurrentPlan(revizorId, ct);
         var results = assigment
             .GroupBy(a => a.FacilityId)
             .Select(g =>
@@ -44,7 +44,7 @@ public class PlanAssigmentHandler(
                 };
             })
             .ToList();
-        return new() { NamePlan = plan, Assigments = results };
+        return new() {PlanId = id, NamePlan = plan, Assigments = results };
     }
     public async Task AddAsync(Guid planId, List<CreatePlanAssigmentCommand> dtos, CancellationToken ct)
     {

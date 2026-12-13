@@ -24,6 +24,8 @@ function RevizorPage() {
   const [assigments, setAssigments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+  const [format, setFormat] = useState('xlsx'); // ← формат по умолчанию
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -56,25 +58,54 @@ function RevizorPage() {
     return () => { cancelled = true; };
   }, []);
 
+  const handleDownloadPlan = async () => {
+    setDownloading(true);
+    try {
+      const res = await apiFetch(`${API_BASE}/plan-assigment/current?format=${format}`);
+      if (!res.ok) throw new Error('Ошибка скачивания');
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i);
+      const fileName = match
+        ? decodeURIComponent(match[1].replace(/"/g, ''))
+        : `current_plan_${new Date().toISOString().split('T')[0]}.${format}`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const handleCardClick = async (a) => {
     if (a.isDone) {
-        const res = await apiFetch(`${API_BASE}/record/${a.id}`);
-        if (!res.ok) {
-            alert('Не удалось загрузить запись');
-            return;
-        }
-        const body = await res.json();
-        const record = body.data;
-        navigate(`/record/edit/${a.id}`, { state: { record, assigment: a } });
+      const res = await apiFetch(`${API_BASE}/record/${a.id}`);
+      if (!res.ok) {
+        alert('Не удалось загрузить запись');
         return;
+      }
+      const body = await res.json();
+      const record = body.data;
+      navigate(`/record/edit/${a.id}`, { state: { record, assigment: a } });
+      return;
     }
     navigate(`/record/${a.id}`, {
-        state: {
-            assigmentId: a.id,
-            facilityTitle: a.facilityTitle,
-            facilityLocation: a.facilityLocation,
-            passAt: a.passAt,
-        },
+      state: {
+        assigmentId: a.id,
+        facilityTitle: a.facilityTitle,
+        facilityLocation: a.facilityLocation,
+        passAt: a.passAt,
+      },
     });
   };
 
@@ -88,6 +119,42 @@ function RevizorPage() {
       </header>
 
       <main className={styles.content}>
+        {/* Блок скачивания текущего плана */}
+        {!loading && !error && assigments.length > 0 && (
+          <div style={{ 
+            display: 'flex', 
+            gap: '10px', 
+            alignItems: 'center', 
+            marginBottom: '20px' 
+          }}>
+            <select
+              value={format}
+              onChange={(e) => setFormat(e.target.value)}
+              style={{
+                padding: '8px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                background: 'var(--bg)',
+                color: 'var(--text-h)',
+                fontFamily: 'var(--sans)',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="pdf">PDF (.pdf)</option>
+              <option value="txt">Текст (.txt)</option>
+            </select>
+
+            <button
+              className={styles.navButton}
+              onClick={handleDownloadPlan}
+              disabled={downloading}
+            >
+              {downloading ? 'Скачивание…' : 'Скачать текущий план'}
+            </button>
+          </div>
+        )}
+
         {loading && <div className={styles.message}>Загрузка плана…</div>}
         {!loading && error && <div className={styles.error}>{error}</div>}
         {!loading && !error && assigments.length === 0 && (

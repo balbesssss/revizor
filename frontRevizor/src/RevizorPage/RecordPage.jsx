@@ -45,41 +45,44 @@ function RecordPage() {
         if (isEdit) {
           const res = await apiFetch(`${API_BASE}/record/${recordId}`);
           if (!res.ok) throw new Error('Запись не найдена');
-          
           const body = await res.json();
-          console.log('ОТВЕТ ОТ БЭКЕНДА:', body); 
+          const rec = body.data || body;
 
-          const rec = body.data || body; 
-
-          if (!rec) {
-            throw new Error('Бэкенд вернул пустой ответ');
-          }
-
-          if (!rec.planAssigmentId) {
-            console.error('В объекте нет planAssigmentId!', rec);
-          }
-
-          setRecord(rec); 
+          setRecord(rec);
           setAssigment({
-            assigmentId: rec.planAssigmentId, 
-            facilityTitle: rec.facilityTitle || 'Объект',
-            facilityLocation: rec.facilityLocation || '',
-            passAt: rec.passAt || new Date().toISOString(),
+              assigmentId: rec.planAssigmentId,
+              facilityTitle: rec.facilityTitle || 'Объект',
+              facilityLocation: rec.facilityLocation || '',
+              passAt: rec.passAt || new Date().toISOString(),
           });
           setEndAt(rec.endAt || '');
           setPassageWay(rec.passageWay ?? '');
         } else {
+          if (!location.state?.assigment) {
+            const res = await apiFetch(`${API_BASE}/plan-assigment/current`);
+            if (!res.ok) throw new Error(`Ошибка ${res.status}`);
+            const body = await res.json();
+            const list = body?.data?.assigments || body?.data?.items || [];
+            const found = list.find(a => a.id === assigmentId);
+            if (!found) throw new Error('Назначение не найдено');
+            setAssigment({
+                assigmentId: found.id,
+                facilityTitle: found.facilityTitle,
+                facilityLocation: found.facilityLocation,
+                passAt: found.passAt,
+            });
+          }
         }
       } catch (err) {
-        if (!cancelled) setError(err.message);
+          if (!cancelled) setError(err.message);
       } finally {
-        if (!cancelled) setLoading(false);
+          if (!cancelled) setLoading(false);
       }
     };
 
     loadData();
     return () => { cancelled = true; };
-  }, [isEdit, recordId, assigmentId]);
+}, [isEdit, recordId, assigmentId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

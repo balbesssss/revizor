@@ -31,7 +31,8 @@ public class UserHandler(IUserRepository repo, IPasswordHasher hasher)
             Id = user.Id,
             FullName = user.GetFullName(),
             Role = user.Role!.Name,
-            CreatedAt = user.CreatedAt
+            CreatedAt = user.CreatedAt,
+            IsActive = user.IsActive
         };
     }
 

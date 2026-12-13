@@ -44,7 +44,7 @@ public class PlanHandler(
         return repo.GetCurrentPlan(ct);
     }
 
-    public async Task<PagedResults<Plan>>  GetAllASync
+    public async Task<PagedResults<Plan>> GetAllASync
     ( 
         CancellationToken ct,
         int page,

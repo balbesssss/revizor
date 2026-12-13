@@ -8,39 +8,79 @@ const API_BASE = 'http://localhost:5196';
 
 function ReportsPage() {
   const [reports, setReports] = useState([]);
+  const [currentPlan, setCurrentPlan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [downloadingId, setDownloadingId] = useState(null);
+  const [generating, setGenerating] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    let cancelled = false;
-    apiFetch(`${API_BASE}/reports/`, {
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-    })
+  const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
+
+  const loadReports = () => {
+    apiFetch(`${API_BASE}/reports/`, { headers: authHeaders() })
       .then(res => {
         if (!res.ok) throw new Error(`Ошибка ${res.status}`);
         return res.json();
       })
       .then(body => {
-        if (!cancelled) setReports(Array.isArray(body?.data) ? body.data : []);
+        const items = body?.data?.items ?? body?.data ?? [];
+        setReports(Array.isArray(items) ? items : []);
       })
-      .catch(err => !cancelled && setError(err.message))
-      .finally(() => !cancelled && setLoading(false));
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    // Загрузка текущего плана
+    apiFetch(`${API_BASE}/plan-assigment/current`, { headers: authHeaders() })
+      .then(res => res.json())
+      .then(body => {
+        if (cancelled) return;
+        const data = body?.data;
+        if (data?.planId) {
+          setCurrentPlan({ id: data.planId, name: data.namePlan });
+        } else if (Array.isArray(data) && data.length > 0) {
+          setCurrentPlan({ id: data[0].planId, name: 'Текущий план' });
+        }
+      })
+      .catch(() => {});
+
+    // Загрузка отчётов
+    loadReports();
 
     return () => { cancelled = true; };
   }, []);
+
+  const handleGenerate = async () => {
+    if (!currentPlan?.id) {
+      alert('Нет активного плана для генерации отчёта');
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await apiFetch(`${API_BASE}/reports/${currentPlan.id}/generate`, {
+        method: 'GET',
+        headers: authHeaders()
+      });
+      if (!res.ok) throw new Error('Ошибка генерации');
+      
+      // После генерации перезагружаем список отчётов
+      loadReports();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleDownload = async (report) => {
     setError(null);
     setDownloadingId(report.id);
     try {
-      const res = await apiFetch(`${API_BASE}/reports/${report.id}/download`, {
-        method: 'GET',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
-
+      const res = await apiFetch(`${API_BASE}/reports/${report.id}/download`, { headers: authHeaders() });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.message || `Ошибка ${res.status}`);
@@ -78,6 +118,14 @@ function ReportsPage() {
       </header>
 
       <main className={styles.content}>
+        {currentPlan && (
+          <div style={{ marginBottom: '20px' }}>
+            <button className={styles.navButton} onClick={handleGenerate} disabled={generating}>
+              {generating ? 'Генерация…' : `Сгенерировать отчёт по плану «${currentPlan.name}»`}
+            </button>
+          </div>
+        )}
+
         {loading && <div className={styles.message}>Загрузка отчётов…</div>}
         {!loading && error && <div className={styles.error}>{error}</div>}
         {!loading && !error && reports.length === 0 && (

@@ -29,14 +29,14 @@ public class User
 
     public void Archive()
     {
-        if (IsActive == true) throw new ArgumentException("user already archive");
-        IsActive = true;
+        if (IsActive == false) throw new ArgumentException("user already archive");
+        IsActive = false;
     }
 
     public void Unarchive()
     {
-        if (IsActive == false) throw new ArgumentException("user already unarchive");
-        IsActive = false;
+        if (IsActive == true) throw new ArgumentException("user already unarchive");
+        IsActive = true;
     }
 
     public void UpdateRefreshData(string refreshToken, DateTime refreshExpire)

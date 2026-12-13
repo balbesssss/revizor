@@ -42,9 +42,7 @@ public class ReportHandler(
         bool desc,
         CancellationToken ct)
     {
-        Guid? userId = currentUser.Role == "admin" ? null : currentUser.UserId;
-
-        return await repo.GetAllAsync(userId, page, pageSize, search, sortBy, desc, ct);
+        return await repo.GetAllAsync(currentUser.UserId, page, pageSize, search, sortBy, desc, ct);
     }
 
     public Task<Report?> GetByIdAsync(Guid id, CancellationToken ct) =>

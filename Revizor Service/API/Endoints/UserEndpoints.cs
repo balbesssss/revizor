@@ -26,6 +26,7 @@ public static class UserEndpoints
             var result = await handler.GetAllAsync(page, pageSize, search, sortBy, desc, ct);
             return Results.Ok(ApiResponses<PagedResults<UserResponse>>.Ok(result));
         });
+        
         group.MapPost("/", async (UserHandler handler, CreateUserCommand dto, CancellationToken ct) =>
         {
             var userId = await handler.CreateAsync(dto, ct);

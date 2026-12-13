@@ -56,7 +56,7 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
 
     public async Task<PagedResults<DataReportToFront>> GetAllAsync
     (
-        Guid? userId,
+        Guid userId,
         int page,
         int pageSize,
         string? search,
@@ -67,8 +67,7 @@ public class ReportRepository(AppDbContext db) : IReportRepoitory
     {
     var query = db.Reports.AsNoTracking();
 
-        if (userId != null)
-            query = query.Where(r => r.UserId == userId);
+        query = query.Where(r => r.UserId == userId);
 
         if (!string.IsNullOrWhiteSpace(search))
         {

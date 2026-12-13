@@ -65,7 +65,7 @@ public class ExcelReportsServices(IConfiguration cfg) : IReportService
         {
             worksheet.Cell($"A{i + 4}").Value = records[i].CreatedAt.ToString("dd.MM.yyyy HH:mm:ss");
             worksheet.Cell($"B{i + 4}").Value = $"{records[i].FacilityTitle} {records[i].FacilityLocation}";
-            worksheet.Cell($"C{i + 4}").Value = records[i].TotalFormatted;
+            worksheet.Cell($"C{i + 4}").Value = $"{records[i].StartAt} - {records[i].EndAt}";
             worksheet.Cell($"D{i + 4}").Value = (records[i].EndAt.ToTimeSpan() - records[i].StartAt.ToTimeSpan()).ToString(@"hh\:mm\:ss");
             worksheet.Cell($"E{i + 4}").Value = records[i].NightHours;
             worksheet.Cell($"F{i + 4}").Value = records[i].PassegeWay;
