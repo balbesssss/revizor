@@ -25,7 +25,7 @@ function RevizorPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [downloading, setDownloading] = useState(false);
-  const [format, setFormat] = useState('xlsx'); // ← формат по умолчанию
+  const [format, setFormat] = useState('xlsx');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -119,7 +119,6 @@ function RevizorPage() {
       </header>
 
       <main className={styles.content}>
-        {/* Блок скачивания текущего плана */}
         {!loading && !error && assigments.length > 0 && (
           <div style={{ 
             display: 'flex', 

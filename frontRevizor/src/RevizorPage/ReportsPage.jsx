@@ -34,7 +34,6 @@ function ReportsPage() {
   useEffect(() => {
     let cancelled = false;
 
-    // Загрузка текущего плана
     apiFetch(`${API_BASE}/plan-assigment/current`, { headers: authHeaders() })
       .then(res => res.json())
       .then(body => {
@@ -48,7 +47,6 @@ function ReportsPage() {
       })
       .catch(() => {});
 
-    // Загрузка отчётов
     loadReports();
 
     return () => { cancelled = true; };
@@ -65,9 +63,7 @@ function ReportsPage() {
         method: 'GET',
         headers: authHeaders()
       });
-      if (!res.ok) throw new Error('Ошибка генерации');
-      
-      // После генерации перезагружаем список отчётов
+      if (!res.ok) throw new Error('Ошибка генерации');      
       loadReports();
     } catch (err) {
       alert(err.message);

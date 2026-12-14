@@ -23,8 +23,10 @@ function LoginPage() {
         body: JSON.stringify({ firstName, secondName, lastName, password }),
       });
 
-      if (!res.ok) throw new Error('Неверный логин или пароль');
-
+      if (!res.ok) {
+            const body = await res.json().catch(() => null);
+            throw new Error(body?.message || 'Неверный логин или пароль');
+        }
       const data = await res.json();
       const token = data.data.accessToken;
       localStorage.setItem('token', token);
@@ -36,6 +38,7 @@ function LoginPage() {
 
       const userInfo = getUserFromCookie();
       if (!userInfo) throw new Error('Не удалось прочитать данные пользователя');
+
 
       if (userInfo.Role.toLowerCase() === 'admin') {
         navigate('/admin');

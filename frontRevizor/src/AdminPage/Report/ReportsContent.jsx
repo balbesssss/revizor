@@ -19,7 +19,7 @@ function ReportContent() {
   const debouncedSearch = useDebounce(search, 500);
 
   useEffect(() => {
-    apiFetch('http://localhost:5196/plan?pageSize=1000') // Берем все планы для меню
+    apiFetch('http://localhost:5196/plan?pageSize=1000')
       .then(res => res.json())
       .then(data => {
         const items = data?.data?.items ?? data?.data ?? [];

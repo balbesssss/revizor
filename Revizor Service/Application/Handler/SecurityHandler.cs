@@ -16,6 +16,8 @@ public class SecurityHandler(
     {
         var user = await repoUser.GetUserToLogin(dto, ct) ?? throw new KeyNotFoundException("user not found");
 
+        if (!user.IsActive) throw new UnauthorizedAccessException("Учётная запись архивирована");
+
         if (!hasher.Verify(dto.Password, user.Password)) throw new UnauthorizedAccessException("user not found");
 
         var newRefresh = refreshTokenProvider.GenerateRefreshToken();

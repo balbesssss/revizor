@@ -26,9 +26,11 @@ function UserContent() {
     const loadUsers = () => {
         setLoading(true);
         const params = new URLSearchParams({
-            page: String(page), pageSize: String(pageSize),
+            page: String(page),
+            pageSize: String(pageSize),
             ...(debouncedSearch && { search: debouncedSearch }),
-            sortBy, desc: String(desc)
+            sortBy,
+            desc: String(desc)
         });
 
         apiFetch(`http://localhost:5196/users?${params}`, { headers: authHeaders() })
@@ -66,13 +68,46 @@ function UserContent() {
         if (res.ok) { setSelectedUser(null); loadUsers(); }
     };
 
+    const handleArchive = async (user) => {
+        if (!window.confirm(`Архивировать пользователя «${user.fullName}»?`)) return;
+        const res = await apiFetch(`http://localhost:5196/users/${user.id}/archive`, {
+            method: 'POST',
+            headers: authHeaders()
+        });
+        if (res.ok) {
+            setSelectedUser(null);
+            loadUsers();
+        } else {
+            alert('Ошибка архивирования');
+        }
+    };
+
+    const handleUnarchive = async (user) => {
+        if (!window.confirm(`Разархивировать пользователя «${user.fullName}»?`)) return;
+        const res = await apiFetch(`http://localhost:5196/users/${user.id}/unarchive`, {
+            method: 'POST',
+            headers: authHeaders()
+        });
+        if (res.ok) {
+            setSelectedUser(null);
+            loadUsers();
+        } else {
+            alert('Ошибка разархивирования');
+        }
+    };
+
     if (loading) return <h1>Загрузка...</h1>;
 
     return (
         <div>
             <div className={styles.header}>
                 <h2>Пользователи</h2>
-                <input type="text" placeholder="Поиск по ФИО..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+                <input
+                    type="text"
+                    placeholder="Поиск по ФИО..."
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                />
                 <button onClick={() => { setEditingUser(null); setModalOpen(true); }}>+ Добавить</button>
             </div>
 
@@ -80,6 +115,13 @@ function UserContent() {
                 <div className={styles.actions}>
                     <span>Выбрано: {selectedUser.fullName}</span>
                     <button onClick={() => { setEditingUser(selectedUser); setModalOpen(true); }}>Изменить</button>
+
+                    {selectedUser.isActive ? (
+                        <button onClick={() => handleArchive(selectedUser)}>Архивировать</button>
+                    ) : (
+                        <button onClick={() => handleUnarchive(selectedUser)}>Разархивировать</button>
+                    )}
+
                     <button onClick={() => handleDelete(selectedUser.id)}>Удалить</button>
                     <button onClick={() => setSelectedUser(null)}>Отмена</button>
                 </div>
@@ -89,33 +131,50 @@ function UserContent() {
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th onClick={() => handleSort('name')} style={{cursor:'pointer'}}>
+                        <th onClick={() => handleSort('name')} style={{ cursor: 'pointer' }}>
                             ФИО {sortBy === 'name' && (desc ? '▼' : '▲')}
                         </th>
-                        <th onClick={() => handleSort('role')} style={{cursor:'pointer'}}>
+                        <th onClick={() => handleSort('role')} style={{ cursor: 'pointer' }}>
                             Роль {sortBy === 'role' && (desc ? '▼' : '▲')}
                         </th>
-                        <th onClick={() => handleSort('createdat')} style={{cursor:'pointer'}}>
+                        <th onClick={() => handleSort('createdat')} style={{ cursor: 'pointer' }}>
                             Дата создания {sortBy === 'createdat' && (desc ? '▼' : '▲')}
                         </th>
+                        <th>Статус</th>
                     </tr>
                 </thead>
                 <tbody>
                     {users.map(u => (
-                        <tr key={u.id} onClick={() => setSelectedUser(u)} className={selectedUser?.id === u.id ? styles.selected : ''}>
+                        <tr
+                            key={u.id}
+                            onClick={() => setSelectedUser(u)}
+                            className={selectedUser?.id === u.id ? styles.selected : ''}
+                        >
                             <td>{u.id}</td>
                             <td>{u.fullName}</td>
                             <td>{u.role}</td>
-                        <td>{new Date(u.createdAt).toLocaleString('ru-RU')}</td>
+                            <td>{new Date(u.createdAt).toLocaleString('ru-RU')}</td>
+                            <td>{u.isActive ? 'Активен' : 'Архивный'}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
 
-            <Pagination page={page} totalPages={pagination.totalPages} hasNextPage={pagination.hasNextPage} hasPreviousPage={pagination.hasPreviousPage} onPageChange={setPage} />
+            <Pagination
+                page={page}
+                totalPages={pagination.totalPages}
+                hasNextPage={pagination.hasNextPage}
+                hasPreviousPage={pagination.hasPreviousPage}
+                onPageChange={setPage}
+            />
 
             {modalOpen && (
-                <UserAddModal user={editingUser} roles={roles} onSave={loadUsers} onClose={() => { setModalOpen(false); setEditingUser(null); }} />
+                <UserAddModal
+                    user={editingUser}
+                    roles={roles}
+                    onSave={loadUsers}
+                    onClose={() => { setModalOpen(false); setEditingUser(null); }}
+                />
             )}
         </div>
     );
